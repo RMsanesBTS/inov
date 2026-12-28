@@ -1,0 +1,1787 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Jejak Inovasi — Dashboard Inovasi Alumni Pelatihan Kepemimpinan Pusjar SKTAN LAN RI</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.4/dist/jspdf.plugin.autotable.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<style>
+  :root{
+    --primary:#1d4ed8; --primary-dark:#1e3a8a; --primary-soft:#dbeafe;
+    --accent:#0ea5e9; --accent2:#f59e0b; --accent3:#10b981; --accent4:#ef4444;
+    --bg:#f1f5f9; --card:#ffffff; --text:#0f172a; --muted:#64748b;
+    --border:#e2e8f0; --shadow:0 1px 3px rgba(15,23,42,.08), 0 1px 2px rgba(15,23,42,.04);
+    --shadow-lg:0 10px 25px -5px rgba(15,23,42,.1), 0 8px 10px -6px rgba(15,23,42,.05);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+    background:var(--bg); color:var(--text); font-size:14px; line-height:1.5;
+  }
+  /* ---------- HEADER ---------- */
+  header{
+    background:linear-gradient(120deg,#1e3a8a 0%,#1d4ed8 60%,#0ea5e9 100%);
+    color:#fff; padding:18px 32px; box-shadow:var(--shadow-lg);
+    position:sticky; top:0; z-index:50;
+  }
+  .header-inner{max-width:1400px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:14px}
+  .logo-lan{
+    height:54px; width:auto; max-width:120px; object-fit:contain;
+    background:rgba(255,255,255,.96); padding:5px 9px; border-radius:8px;
+    border:1px solid rgba(255,255,255,.4);
+  }
+  .brand-text h1{font-size:20px;margin:0;font-weight:800;letter-spacing:1.5px}
+  .brand-text p{margin:3px 0 0;font-size:12.5px;opacity:.9}
+  .header-meta{display:flex;gap:14px;align-items:center;font-size:12px;flex-wrap:wrap}
+  .header-meta .pill{background:rgba(255,255,255,.14);padding:6px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.22)}
+  .header-meta b{font-weight:700}
+
+  /* ---------- LAYOUT ---------- */
+  main{max-width:1400px;margin:0 auto;padding:24px 32px 60px}
+  .toolbar{
+    background:var(--card);border:1px solid var(--border);border-radius:14px;
+    padding:16px 18px;box-shadow:var(--shadow);margin-bottom:20px;
+  }
+  .toolbar-grid{
+    display:grid;grid-template-columns:repeat(5,1fr);gap:12px 14px;align-items:end;
+  }
+  @media(max-width:1100px){.toolbar-grid{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:640px){.toolbar-grid{grid-template-columns:1fr}}
+  .field{display:flex;flex-direction:column;gap:6px}
+  .field label{font-size:12px;font-weight:700;color:#0f172a;text-transform:uppercase;letter-spacing:.5px}
+  select,input[type=text],input[type=search]{
+    border:1px solid var(--border);border-radius:8px;padding:9px 11px;font-size:13px;background:#fff;color:var(--text);outline:none;
+    transition:border-color .15s, box-shadow .15s; width:100%;
+  }
+  select:focus,input:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(29,78,216,.15)}
+  .toolbar-actions{display:flex;justify-content:flex-end;margin-top:12px;gap:8px}
+  .btn{
+    background:var(--primary);color:#fff;border:none;border-radius:8px;padding:9px 16px;font-size:13px;font-weight:600;cursor:pointer;
+    transition:background .15s;
+  }
+  .btn:hover{background:var(--primary-dark)}
+  .btn.ghost{background:#fff;color:var(--text);border:1px solid var(--border)}
+  .btn.ghost:hover{background:#f8fafc}
+  .btn-reset{color:#fff;background:linear-gradient(120deg,#1e3a8a 0%,#1d4ed8 60%,#0ea5e9 100%);border:1px solid #1e3a8a;font-weight:600;cursor:pointer}
+  .btn-reset:hover{background:linear-gradient(120deg,#1e3a8a 0%,#1e3a8a 60%,#1d4ed8 100%);border-color:#1e3a8a;box-shadow:0 2px 8px rgba(29,78,216,.35)}
+
+  /* ---------- KPI ---------- */
+  /* KPI: 5 kartu, responsif untuk desktop, tablet, dan ponsel */
+  .kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:clamp(10px,1vw,14px);margin-bottom:20px}
+  @media(max-width:1100px){.kpis{grid-template-columns:repeat(3,1fr)}}
+  @media(max-width:640px){.kpis{grid-template-columns:1fr}}
+  .kpi{
+    background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px 20px;
+    box-shadow:var(--shadow);position:relative;overflow:hidden;
+  }
+  .kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--accent)}
+  .kpi.k2::before{background:var(--accent2)}
+  .kpi.k3::before{background:var(--accent3)}
+  .kpi.k4::before{background:var(--primary)}
+  .kpi.k5::before{background:linear-gradient(180deg,#f59e0b,#fbbf24)}
+  .kpi.k5{background:linear-gradient(180deg,#ffffff 0%,#fffbeb 100%);border-color:#fde68a}
+  .kpi.k5 .value{color:#b45309}
+  .kpi.k6::before{background:linear-gradient(180deg,#059669,#10b981)}
+  .kpi.k6{background:linear-gradient(180deg,#ffffff 0%,#ecfdf5 100%);border-color:#a7f3d0}
+  .kpi.k6 .value{color:#047857}
+  .kpi .label{font-size:11.5px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
+  .kpi .value{font-size:30px;font-weight:800;color:var(--text);line-height:1}
+  .kpi .sub{font-size:12px;color:var(--muted);margin-top:6px}
+  /* Ukuran fluid agar 6 kartu tetap rapi dalam 1 baris */
+  .kpi{padding:clamp(12px,1.25vw,18px) clamp(12px,1.4vw,20px)}
+  .kpi .label{font-size:clamp(10px,.82vw,11.5px);margin-bottom:4px}
+  .kpi .value{font-size:clamp(20px,2.05vw,30px)}
+  .kpi .sub{font-size:clamp(10.5px,.87vw,12px);margin-top:4px}
+
+  /* ---------- Penanda baris Terbaik di tabel utama ---------- */
+  table tr.terbaik-row{background:#fffbeb !important}
+  table tr.terbaik-row:hover{background:#fef3c7 !important}
+  table tr.terbaik-row td.nama{color:#92400e}
+  table tr.terbaik-row td.nama .tp-mini{
+    display:inline-block;background:linear-gradient(135deg,#f59e0b,#fbbf24);color:#fff;
+    border-radius:5px;padding:1px 7px;font-size:10px;font-weight:700;margin-left:6px;vertical-align:middle;
+    letter-spacing:.3px;white-space:nowrap;
+  }
+  table tr.terbaik-row td.nama .tp-mini::before{content:"★ "}
+
+  /* ---------- Tombol "Peserta Terbaik" di search box ---------- */
+  .btn-terbaik{
+    display:inline-flex;align-items:center;gap:7px;cursor:pointer;font-size:12.5px;font-weight:700;
+    color:#92400e;background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:8px 14px;
+    user-select:none;transition:all .12s;white-space:nowrap;
+  }
+  .btn-terbaik:hover{background:#fef3c7;border-color:#fbbf24}
+  .btn-terbaik.active{
+    background:linear-gradient(135deg,#f59e0b,#fbbf24);color:#fff;border-color:#f59e0b;
+    box-shadow:0 3px 10px rgba(245,158,11,.4);
+  }
+  /* ---------- Tombol "Alumni Berprestasi" di search box ---------- */
+  .btn-alumni{
+    display:inline-flex;align-items:center;gap:7px;cursor:pointer;font-size:12.5px;font-weight:700;
+    color:#065f46;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:8px;padding:8px 14px;
+    user-select:none;transition:all .12s;white-space:nowrap;
+  }
+  .btn-alumni:hover{background:#d1fae5;border-color:#10b981}
+  .btn-alumni.active{
+    background:linear-gradient(135deg,#059669,#10b981);color:#fff;border-color:#10b981;
+    box-shadow:0 3px 10px rgba(16,185,129,.4);
+  }
+  /* ---------- Tombol Export (PDF & Excel) — hasil pencarian/filter aktif ---------- */
+  .export-row{display:flex;gap:8px;flex-wrap:nowrap}
+  .btn-export-pdf, .btn-export-excel{
+    display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-size:11.5px;font-weight:700;
+    border-radius:7px;padding:6px 11px;user-select:none;transition:all .12s;white-space:nowrap;
+  }
+  .btn-export-pdf{color:#1e40af;background:#eff6ff;border:1px solid #bfdbfe}
+  .btn-export-pdf:hover{background:#dbeafe;border-color:#3b82f6;box-shadow:0 2px 8px rgba(59,130,246,.22)}
+  .btn-export-excel{color:#166534;background:#ecfdf5;border:1px solid #a7f3d0}
+  .btn-export-excel:hover{background:#d1fae5;border-color:#10b981;box-shadow:0 2px 8px rgba(16,185,129,.22)}
+
+  /* ---------- Cross-badge 🏆 di tabel utama (alumni berprestasi) ---------- */
+  table tr.alumni-row{box-shadow:inset 3px 0 0 #10b981}
+  table tr.alumni-row td.nama{position:relative}
+  table tr.alumni-row td.nama .ap-mini{
+    display:inline-block;background:linear-gradient(135deg,#059669,#10b981);color:#fff;
+    border-radius:5px;padding:1px 7px;font-size:10px;font-weight:700;margin-left:6px;vertical-align:middle;
+    letter-spacing:.3px;white-space:nowrap;text-decoration:none;cursor:pointer;
+  }
+  table tr.alumni-row td.nama a.ap-mini:hover{background:linear-gradient(135deg,#047857,#059669);box-shadow:0 2px 6px rgba(16,185,129,.5)}
+  table tr.alumni-row td.nama .ap-mini::before{content:"🏆 "}
+  /* Baris yang punya DUA badge (terbaik + alumni) — jangan overlap, biarkan dua-duanya inline */
+  table tr.terbaik-row.alumni-row{background:#fffbeb !important}
+  table tr.terbaik-row.alumni-row:hover{background:#fef3c7 !important}
+
+  /* ---------- CHART GRID ---------- */
+  .grid{display:grid;gap:18px;margin-bottom:20px}
+  .grid.cols-2{grid-template-columns:1fr 1fr}
+  @media(max-width:1100px){.grid.cols-2{grid-template-columns:1fr}}
+  .grid.cols-3{grid-template-columns:repeat(3,1fr)}
+  @media(max-width:1100px){.grid.cols-3{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:640px){.grid.cols-3{grid-template-columns:1fr}}
+  .grid.cols-4{grid-template-columns:repeat(4,1fr)}
+  @media(max-width:1100px){.grid.cols-4{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:640px){.grid.cols-4{grid-template-columns:1fr}}
+  .card{
+    background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px 20px;box-shadow:var(--shadow);
+  }
+  .card h3{margin:0 0 4px;font-size:14.5px;font-weight:700;color:var(--text)}
+  .card .desc{font-size:11.5px;color:var(--muted);margin-bottom:14px}
+  .chart-box{position:relative;height:300px;max-width:100%;overflow:hidden}
+  .chart-box.tall{height:420px}
+  /* Responsive fix: izinkan grid item & canvas mengecil di viewport sempit */
+  .grid > *{min-width:0}
+  canvas{max-width:100% !important}
+
+  /* ---------- PETA SEBARAN ---------- */
+  .map-card{
+    background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px 20px;
+    box-shadow:var(--shadow);margin-bottom:20px;
+  }
+  .map-card h3{margin:0 0 4px;font-size:15px;font-weight:700}
+  .map-card .desc{font-size:12px;color:var(--muted);margin-bottom:14px}
+  .map-box{width:100%;height:560px}
+  .map-legend{
+    display:flex;flex-wrap:wrap;gap:14px 22px;margin-top:14px;padding-top:12px;
+    border-top:1px solid var(--border);font-size:11.5px;color:var(--muted);
+  }
+  .map-legend .lg-item{display:flex;align-items:center;gap:7px}
+  .map-legend .lg-swatch{width:14px;height:14px;border-radius:3px;display:inline-block}
+  .map-legend .scale-bar{
+    display:flex;align-items:center;gap:0;height:14px;border-radius:3px;overflow:hidden;
+  }
+  .map-legend .scale-bar span{flex:1;height:14px}
+  .map-stats{
+    display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:10px;font-size:11.5px;
+  }
+  .map-stats .ms-pill{
+    background:#f1f5f9;border:1px solid var(--border);border-radius:999px;
+    padding:3px 10px;color:var(--text);
+  }
+  .map-stats .ms-pill b{color:var(--primary-dark);font-weight:700}
+
+  /* ---------- LEGENDA PRIORITAS ---------- */
+  .legend-card{
+    background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px 20px;box-shadow:var(--shadow);
+    margin-bottom:20px;
+  }
+  .legend-card h3{margin:0 0 4px;font-size:14.5px;font-weight:700}
+  .legend-card .desc{font-size:11.5px;color:var(--muted);margin-bottom:12px}
+  .legend-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px 16px}
+  .legend-item{display:flex;align-items:flex-start;gap:8px;font-size:12.5px;padding:5px 0;border-bottom:1px dashed var(--border)}
+  .legend-item:last-child{border-bottom:0}
+  .legend-no{
+    flex-shrink:0; min-width:26px; height:26px; border-radius:6px;
+    background:var(--primary); color:#fff; font-weight:700; font-size:12px;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .legend-item .lname{font-weight:600;color:var(--text)}
+  .legend-item .ldesc{color:var(--muted);font-size:11.5px;margin-top:1px}
+
+  /* ---------- LEGENDA KATEGORI (4 SEKSI) ---------- */
+  .legend-4col{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+  @media(max-width:760px){.legend-4col{grid-template-columns:1fr}}
+  .legend-section{border:1px solid var(--border);border-radius:10px;padding:13px 15px;background:#fafbfc}
+  .legend-section .ls-title{font-size:13px;font-weight:800;color:var(--primary-dark);margin-bottom:4px;line-height:1.3}
+  .legend-section .ls-desc{font-size:11.5px;color:var(--text);line-height:1.45;margin-bottom:5px}
+  .legend-section .ls-hukum{font-size:10.5px;color:#475569;font-style:italic;line-height:1.4;margin-bottom:0;padding-bottom:0}
+  .legend-section .ls-items{display:flex;flex-direction:column;gap:2px}
+  .legend-section .ls-item{display:flex;align-items:flex-start;gap:7px;font-size:11px;line-height:1.35;padding:2px 0}
+  .legend-section .ls-no{
+    flex-shrink:0;min-width:36px;height:18px;border-radius:4px;
+    background:var(--primary);color:#fff;font-weight:700;font-size:9px;
+    display:flex;align-items:center;justify-content:center;padding:0 5px;letter-spacing:.2px;
+  }
+  .legend-section .ls-item .ls-count{color:var(--muted);font-size:10px;margin-left:auto;white-space:nowrap}
+
+  /* ---------- TABLE ---------- */
+  .table-wrap{overflow:auto;border-radius:10px;border:1px solid var(--border);max-height:560px}
+  table{width:100%;border-collapse:collapse;font-size:12.5px;background:#fff}
+  thead{position:sticky;top:0;z-index:2;background:var(--primary-dark)}
+  th,td{padding:9px 11px;text-align:left;vertical-align:top;border-bottom:1px solid var(--border)}
+  th{color:#fff;font-weight:600;font-size:11.5px;text-transform:uppercase;letter-spacing:.4px;white-space:nowrap}
+  th.sortable{cursor:pointer;user-select:none;-webkit-user-select:none}
+  th.sortable:hover{background:rgba(255,255,255,.12)}
+  th.sortable::after{content:" \2195";opacity:.45;font-size:10px;font-weight:400}          /* ↕ default */
+  th.sortable.asc::after{content:" \2191";opacity:1}                                        /* ↑ asc  */
+  th.sortable.desc::after{content:" \2193";opacity:1}                                       /* ↓ desc */
+  tbody tr:nth-child(even){background:#f8fafc}
+  tbody tr:hover{background:#eff6ff}
+  td.nama{font-weight:600;color:var(--text)}
+  td.judul{max-width:360px;color:var(--text)}
+  td.judul small{display:block;color:var(--muted);font-size:11px;margin-top:2px}
+  .badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:600;letter-spacing:.3px}
+  .badge.pria{background:#dbeafe;color:#1e40af}
+  .badge.wanita{background:#fce7f3;color:#9d174d}
+  .badge.pemda{background:#dcfce7;color:#166534}
+  .badge.kl{background:#fef3c7;color:#92400e}
+  .badge.bidang{background:#f1f5f9;color:#334155;border:1px solid var(--border)}
+  .badge.prior{background:#ede9fe;color:#5b21b6;border:1px solid #ddd6fe}
+  .badge.adm{background:#e0f2fe;color:#075985;border:1px solid #bae6fd}
+  .badge.diklat{background:#eef2ff;color:#4338ca;border:1px solid #e0e7ff}
+  .diklat-tag{
+    display:inline-block;background:#eef2ff;color:#4338ca;border:1px solid #e0e7ff;
+    border-radius:999px;padding:1px 8px;font-size:10px;font-weight:600;margin-top:3px;white-space:nowrap;
+  }
+  a.link{color:var(--primary);text-decoration:none;font-weight:600;font-size:11.5px}
+  a.link:hover{text-decoration:underline}
+  .table-foot{display:flex;justify-content:space-between;align-items:center;margin-top:12px;flex-wrap:wrap;gap:10px}
+  .pagination{display:flex;gap:6px;flex-wrap:wrap}
+  .pagination button{
+    border:1px solid var(--border);background:#fff;padding:6px 11px;border-radius:6px;font-size:12px;cursor:pointer;
+  }
+  .pagination button.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+  .pagination button:disabled{opacity:.4;cursor:not-allowed}
+
+  .empty{text-align:center;padding:40px 20px;color:var(--muted);font-size:13px}
+  .muted{color:var(--muted)}
+  footer{text-align:center;padding:24px;color:var(--muted);font-size:12px}
+  .toast{
+    position:fixed;bottom:24px;left:50%;transform:translateX(-50%);
+    background:#0f172a;color:#fff;padding:10px 18px;border-radius:8px;font-size:13px;
+    box-shadow:var(--shadow-lg);opacity:0;pointer-events:none;transition:opacity .25s;z-index:99;
+  }
+  .toast.show{opacity:1}
+
+:root{--bg:#f4f7fc;--border:#e6ebf4;--shadow:0 6px 24px rgba(27,50,94,.06)}
+body{background:radial-gradient(ellipse at 90% 0%,#e8f1ff,transparent 40%),#f4f7fc;color:#17233e}
+header{background:linear-gradient(115deg,#102c66,#1d4ed8 65%,#1684c7)}main{max-width:1480px}
+.toolbar,.card,.map-card,.legend-card{border-radius:20px;box-shadow:var(--shadow);border:1px solid #e5ebf5}.toolbar{padding:22px 24px}
+.field label{color:#536581;letter-spacing:.07em}select,input[type=text],input[type=search]{border-radius:10px;background:#fbfdff;min-height:40px}
+.kpis{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.kpi{border-radius:20px;min-height:150px;padding:22px 24px;background:linear-gradient(145deg,#fff,#f8fbff);box-shadow:0 8px 25px rgba(32,59,104,.065);transition:transform .2s,box-shadow .2s}
+.kpi:hover,.category-tile:hover{transform:translateY(-3px);box-shadow:0 15px 35px rgba(32,59,104,.11)}
+.kpi-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}.kpi .label{font-size:12px;letter-spacing:.07em;margin:0;color:#536581}
+.kpi-icon{width:38px;height:38px;display:grid;place-items:center;border-radius:12px;background:#eaf2ff;color:#1d4ed8;font-size:20px;flex-shrink:0}
+.kpi.k2 .kpi-icon,.kpi.k5 .kpi-icon{background:#fff3dc;color:#b45309}.kpi.k6 .kpi-icon{background:#dff8ed;color:#047857}
+.kpi .value{font-size:clamp(29px,3vw,43px);letter-spacing:-.045em}.kpi .sub{font-size:12px;line-height:1.55;margin-top:10px}
+.category-section{padding:24px;margin-bottom:24px}.section-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:19px}
+.section-heading h3{font-size:23px;letter-spacing:-.03em;margin:4px 0}.section-heading .desc{margin:0;color:#65758e}
+.eyebrow{font-size:10px;letter-spacing:.16em;font-weight:800;color:#2563eb}.section-count{white-space:nowrap;padding:8px 12px;border-radius:999px;background:#eef4ff;color:#3159a5;font-size:12px;font-weight:800}
+.category-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.category-tile{min-width:0;display:flex;flex-direction:column;border:1px solid #e5ebf4;border-radius:17px;padding:20px;background:linear-gradient(155deg,#f7faff,#fff 68%);transition:transform .2s,box-shadow .2s}
+.category-top{display:flex;justify-content:space-between;align-items:center;gap:8px}.category-icon{width:47px;height:47px;display:grid;place-items:center;background:#e3edff;color:#1d4ed8;border-radius:14px;font-size:25px;font-weight:800}
+.category-num{font-size:9px;font-weight:800;letter-spacing:.06em;color:#7890af;text-align:right}.category-tile h4{font-size:17px;line-height:1.3;margin:17px 0 8px;color:#192e52}
+.category-tile>p{font-size:12.5px;line-height:1.6;color:#5f718c;margin:0 0 16px;flex:1}.category-tag{align-self:flex-start;font-size:10px;font-weight:700;padding:6px 9px;border-radius:7px;background:#eaf2ff;color:#2454a2;margin-bottom:14px}
+.category-tile details{border-top:1px solid #e8edf6;padding-top:11px;font-size:11.5px;color:#596b85}.category-tile summary{cursor:pointer;color:#2454a2;font-weight:700}.category-tile details p{margin:9px 0 0;line-height:1.55}
+.cat-1 .category-icon,.cat-1 .category-tag{background:#f1eaff;color:#7543bf}.cat-2 .category-icon,.cat-2 .category-tag{background:#def7f2;color:#087f70}.cat-3 .category-icon,.cat-3 .category-tag{background:#fff0dc;color:#ad620f}
+.card h3,.map-card h3{font-size:17px;letter-spacing:-.02em}
+@media(max-width:1100px){.kpis,.category-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){main{padding:16px 14px 35px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.kpi{padding:16px;min-height:145px}.kpi .value{font-size:29px}.kpi .sub{font-size:10.5px}.kpi-icon{width:31px;height:31px;font-size:17px}.category-grid{grid-template-columns:1fr}.section-heading{align-items:flex-start}.section-count{font-size:10px}.toolbar{padding:16px}.category-section{padding:17px}}
+
+  .kpi.k3::before{background:#8b5cf6}
+  .kpi.k3 .kpi-icon{background:#f1eaff;color:#7543bf}
+  .kpi.k3 .value{font-size:clamp(22px,2vw,30px);letter-spacing:-.025em}
+  .diklat-kpi-list{display:flex;flex-direction:column;gap:3px;font-size:11.5px;line-height:1.4}
+  .diklat-kpi-list span{display:flex;justify-content:space-between;gap:8px;white-space:nowrap}
+  .diklat-kpi-list b{font-weight:700;color:#465875}
+  @media(max-width:640px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi.k3 .value{font-size:23px}.diklat-kpi-list{font-size:10.5px}}
+
+  /* Lima KPI sejajar dalam satu baris pada desktop */
+  .kpis{grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+  .kpi{min-width:0;padding:18px 16px;min-height:155px}
+  .kpi .label{font-size:clamp(10px,.76vw,12px)}
+  .kpi .value,.kpi.k3 .value{font-size:clamp(19px,2vw,34px);letter-spacing:-.045em;white-space:nowrap}
+  .kpi.k3 .value{font-size:clamp(15px,1.55vw,26px)}
+  .kpi .sub{font-size:clamp(10px,.85vw,12px)}
+  @media(max-width:900px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+  @media(max-width:640px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi.k3 .value{font-size:clamp(14px,3.4vw,22px)}}
+
+.abstract-title{border:0;background:none;color:#1d4ed8;font:inherit;font-weight:700;text-align:left;padding:0;cursor:pointer;line-height:1.5}
+.abstract-title:hover{text-decoration:underline}.abstract-title:focus-visible,.abstract-close:focus-visible,.abstract-done:focus-visible,.abstract-document:focus-visible{outline:3px solid #60a5fa;outline-offset:3px}
+.abstract-hint{display:block;font-size:10px;font-weight:600;color:#64748b;margin-top:4px}
+.abstract-overlay[hidden]{display:none!important}.abstract-overlay{position:fixed;inset:0;z-index:200;background:rgba(13,29,58,.68);display:flex;align-items:center;justify-content:center;padding:18px;backdrop-filter:blur(4px)}
+body.abstract-open{overflow:hidden}.abstract-modal{width:min(760px,100%);max-height:min(86vh,850px);background:#fff;border-radius:22px;box-shadow:0 28px 80px rgba(0,0,0,.3);display:flex;flex-direction:column;overflow:hidden}
+.abstract-head{padding:19px 24px 10px;display:flex;align-items:center;justify-content:space-between;gap:15px}.abstract-eyebrow{color:#2563eb;font-size:11px;font-weight:800;letter-spacing:.1em}
+.abstract-close{width:36px;height:36px;flex-shrink:0;border:0;border-radius:10px;background:#f1f5f9;color:#334155;cursor:pointer;font-size:18px}
+.abstract-scroll{overflow-y:auto;padding:4px 26px 24px;overscroll-behavior:contain}.abstract-scroll h2{font-size:clamp(19px,2.5vw,26px);line-height:1.35;color:#142d55;margin:8px 0 15px}
+.abstract-meta{display:flex;gap:8px;flex-wrap:wrap}.abstract-meta span{font-size:12px;background:#eff6ff;color:#334d78;padding:7px 11px;border-radius:8px}
+.abstract-scroll h3{font-size:13px;text-transform:uppercase;letter-spacing:.1em;color:#1d4ed8;margin:25px 0 9px}.abstract-body{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.85;color:#334155}
+.abstract-actions{padding:16px 24px;border-top:1px solid #e2e8f0;display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;background:#fafcff}
+.abstract-document,.abstract-done{border-radius:9px;padding:10px 16px;font-size:13px;font-weight:700;text-decoration:none;cursor:pointer}
+.abstract-document{background:#1d4ed8;color:#fff}.abstract-document[hidden]{display:none}.abstract-done{border:1px solid #cbd5e1;background:#fff;color:#334155}
+@media(max-width:640px){.abstract-overlay{padding:10px}.abstract-modal{max-height:92vh;border-radius:16px}.abstract-head{padding:13px 16px 7px}.abstract-scroll{padding:3px 18px 20px}.abstract-actions{padding:12px 16px}}
+
+/* Penyegaran visual header dan filter */
+header{background:radial-gradient(circle at 82% 5%,rgba(56,189,248,.32),transparent 34%),linear-gradient(115deg,#0b1d43 0%,#173d87 52%,#1767b0 100%);border-bottom:1px solid rgba(255,255,255,.24);box-shadow:0 12px 35px rgba(12,37,82,.18);padding:24px 32px}
+.header-inner{max-width:1480px}.brand{gap:18px}.logo-lan{height:64px;border-radius:13px;box-shadow:0 6px 20px rgba(0,0,0,.15)}
+.brand-text h1{font-size:clamp(23px,2.4vw,32px);letter-spacing:.09em;line-height:1.15;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.13)}
+.brand-text p{font-size:clamp(11px,1vw,13px);color:#e0f2fe;line-height:1.5;max-width:600px}
+.header-meta{gap:8px}.header-meta .pill{background:rgba(255,255,255,.11);border:1px solid rgba(255,255,255,.26);backdrop-filter:blur(8px);padding:8px 12px;font-weight:500}.header-meta b{color:#fff}
+.toolbar{border:1px solid #dbe6f6;box-shadow:0 10px 34px rgba(25,55,104,.08)}
+.toolbar .field label{font-size:12px;font-weight:850;color:#1d4ed8;letter-spacing:.075em;text-transform:uppercase}
+.toolbar .field:focus-within label{color:#0e7490}
+.toolbar select,.toolbar input[type=search]{border:1.5px solid #dbe5f4;background:#fbfdff;min-height:43px;font-weight:550}
+.toolbar select:hover,.toolbar input[type=search]:hover{border-color:#93c5fd}
+@media(max-width:640px){header{padding:18px 15px}.logo-lan{height:49px}.header-meta{width:100%}.header-meta .pill{font-size:10px;padding:6px 9px}}
+
+</style>
+</head>
+<body>
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <img src="logo-lan.png" alt="Logo LAN" class="logo-lan" />
+      <div class="brand-text">
+        <h1>JEJAK INOVASI</h1>
+        <p>Dashboard Inovasi Alumni Pelatihan Kepemimpinan Pusjar SKTAN LAN RI</p>
+      </div>
+    </div>
+    <div class="header-meta">
+      <span class="pill">Data: <b id="hdr-total">0</b> dokumen</span>
+      <span class="pill">Periode <b id="hdr-periode">—</b></span>
+      <span class="pill"><b id="hdr-prov">0</b> provinsi</span>
+      <span class="pill">Last update <b id="hdr-lastupdate">—</b></span>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- TOOLBAR FILTER (5 kolom, 3 baris) -->
+  <div class="toolbar">
+    <div class="toolbar-grid">
+      <!-- Row 1: pencarian + filter utama -->
+      <div class="field">
+        <label>Cari nama / judul</label>
+        <input id="f-search" type="search" placeholder="Ketik nama peserta atau judul…" />
+      </div>
+      <div class="field">
+        <label>Provinsi</label>
+        <select id="f-prov"><option value="">Semua Provinsi</option></select>
+      </div>
+      <div class="field">
+        <label>Instansi</label>
+        <select id="f-kategori">
+          <option value="">Semua Instansi</option>
+          <option value="Pemda">Pemda</option>
+          <option value="K/L">K/L</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Tahun</label>
+        <select id="f-tahun"><option value="">Semua Tahun</option></select>
+      </div>
+      <div class="field">
+        <label>Jenis Diklat</label>
+        <select id="f-diklat"><option value="">Semua Jenis Diklat</option></select>
+      </div>
+      <!-- Row 2: kategori inovasi -->
+      <div class="field">
+        <label>Asta Cita</label>
+        <select id="f-asta"><option value="">Semua Asta Cita</option></select>
+      </div>
+      <div class="field">
+        <label>Program Prioritas</label>
+        <select id="f-prioritas"><option value="">Semua Prioritas</option></select>
+      </div>
+      <div class="field">
+        <label>RB Tematik</label>
+        <select id="f-rb"><option value="">Semua RB Tematik</option></select>
+      </div>
+      <div class="field">
+        <label title="Bidang Administrasi Negara">Bidang Adm. Negara</label>
+        <select id="f-adm"><option value="">Semua Bidang</option></select>
+      </div>
+      <!-- Reset Filter (row 2, kolom 5) -->
+      <div class="field">
+        <label>&nbsp;</label>
+        <button class="btn-reset" id="btn-reset" type="button" style="width:100%;justify-content:center" title="Hapus semua filter dan kembali ke tampilan awal">&#x21bb; Reset Filter</button>
+      </div>
+      <!-- Row 3: aksi -->
+      <div class="field">
+        <label>&nbsp;</label>
+        <button class="btn-terbaik" id="btn-terbaik" type="button" style="width:100%;justify-content:center" title="Tampilkan hanya karya yang ditandai 'Terbaik' (kolom PERINGKAT di Excel)">
+          ★ Peserta Terbaik
+        </button>
+      </div>
+      <div class="field">
+        <label>&nbsp;</label>
+        <button class="btn-alumni" id="btn-alumni" type="button" style="width:100%;justify-content:center" title="Tampilkan hanya alumni yang meraih penghargaan pasca-diklat (kolom PRESTASI di Excel)">
+          🏆 Alumni Berprestasi
+        </button>
+      </div>
+      <div class="field">
+        <label>Export PDF</label>
+        <button class="btn-export-pdf" id="btn-alumni-pdf" type="button" style="width:100%;justify-content:center" title="Unduh hasil pencarian/filter aktif saat ini sebagai file PDF">⬇ PDF</button>
+      </div>
+      <div class="field">
+        <label>Export Excel</label>
+        <button class="btn-export-excel" id="btn-export-excel" type="button" style="width:100%;justify-content:center" title="Unduh hasil pencarian/filter aktif saat ini sebagai file Excel (.xlsx)">⬇ Excel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- KPI -->
+  <div class="kpis" id="kpis"></div>
+
+  <section class="legend-card category-section" id="legend-card"><div class="section-heading"><div><span class="eyebrow">PANDUAN KLASIFIKASI</span><h3>Keterangan Kategori Inovasi</h3><p class="desc">Empat perspektif untuk memahami arah, prioritas, dan fokus karya inovasi alumni.</p></div><span class="section-count">04 Kategori</span></div><div class="category-grid"><article class="category-tile cat-0"><div class="category-top"><span class="category-icon" aria-hidden="true">✦</span><span class="category-num">01 · ARAH NASIONAL</span></div><h4>8 Asta Cita</h4><p>Delapan misi pembangunan nasional yang menjadi acuan keterkaitan karya inovasi.</p><span class="category-tag">8 misi · 2025–2029</span><details><summary>Lihat dasar dan penjelasan</summary><p>Perpres No. 12 Tahun 2025 (RPJMN 2025–2029); agenda Asta Cita pemerintahan Prabowo–Gibran.</p></details></article><article class="category-tile cat-1"><div class="category-top"><span class="category-icon" aria-hidden="true">▦</span><span class="category-num">02 · PRIORITAS</span></div><h4>Program Kerja Prioritas Nasional</h4><p>Pengelompokan karya inovasi berdasarkan delapan program kerja prioritas nasional.</p><span class="category-tag">8 program · PKPN</span><details><summary>Lihat dasar dan penjelasan</summary><p>RAPBN/APBN tahunan dan RPJMN 2025–2029 (Perpres No. 12 Tahun 2025).</p></details></article><article class="category-tile cat-2"><div class="category-top"><span class="category-icon" aria-hidden="true">↗</span><span class="category-num">03 · REFORMASI</span></div><h4>RB Tematik</h4><p>Sepuluh tema Reformasi Birokrasi dan kategori Non-Tematik (RB Reguler).</p><span class="category-tag">10 tema + RB Reguler</span><details><summary>Lihat dasar dan penjelasan</summary><p>Rujukan yang tercantum pada dashboard: PermenPANRB No. 3 Tahun 2023 dan PermenPANRB No. 9 Tahun 2023.</p></details></article><article class="category-tile cat-3"><div class="category-top"><span class="category-icon" aria-hidden="true">◈</span><span class="category-num">04 · TATA KELOLA</span></div><h4>Bidang Administrasi Negara</h4><p>Pengelompokan karya menurut ruang lingkup pembenahan administrasi pemerintahan.</p><span class="category-tag">3 bidang</span><details><summary>Lihat dasar dan penjelasan</summary><p>Kelembagaan, ketatalaksanaan, dan pelayanan publik.</p></details></article></div></section>
+  <!-- PETA SEBARAN PROVINSI -->
+  <div class="map-card">
+    <h3>Peta Sebaran Karya Inovasi per Provinsi</h3>
+    <div class="desc">Warna lebih tua = jumlah karya inovasi alumni lebih banyak. Arahkan kursor ke provinsi untuk detail. Klik provinsi untuk memfilter tabel.</div>
+    <div id="map-box" class="map-box"></div>
+    <div class="map-legend">
+      <div class="lg-item">
+        <span class="scale-bar">
+          <span style="background:#dbeafe"></span>
+          <span style="background:#93c5fd"></span>
+          <span style="background:#3b82f6"></span>
+          <span style="background:#1d4ed8"></span>
+          <span style="background:#1e3a8a"></span>
+        </span>
+        <span>Sedikit → Banyak karya</span>
+      </div>
+      <div class="lg-item"><span class="lg-swatch" style="background:#e2e8f0;border:1px solid #cbd5e1"></span> Belum ada data</div>
+    </div>
+    <div class="map-stats" id="map-stats"></div>
+  </div>
+
+  <!-- CHART ROW 1: Tren per tahun & Jenis Diklat berdampingan agar tanpa scroll jauh -->
+  <div class="grid cols-2">
+    <div class="card">
+      <h3>Tren Jumlah Inovasi per Tahun</h3>
+      <div class="desc">Perkembangan dokumen lesson learned dari tahun ke tahun</div>
+      <div class="chart-box tall"><canvas id="c-tren"></canvas></div>
+    </div>
+    <div class="card">
+      <h3>Inovasi per Jenis Diklat</h3>
+      <div class="desc">Distribusi karya inovasi alumni berdasarkan jenis diklat pelatihan kepemimpinan (PKN Tingkat II, PKA, PKP).</div>
+      <div class="chart-box tall"><canvas id="c-diklat"></canvas></div>
+      <div class="map-stats" id="dik-stats" style="justify-content:center"></div>
+    </div>
+  </div>
+
+  <!-- CHART ROW 2 -->
+  <div class="grid cols-2">
+    <div class="card">
+      <h3>Top 12 Provinsi</h3>
+      <div class="desc">Provinsi dengan jumlah karya terbanyak</div>
+      <div class="chart-box tall"><canvas id="c-prov"></canvas></div>
+    </div>
+    <div class="card">
+      <h3>Bidang Administrasi Negara</h3>
+      <div class="desc">Distribusi karya berdasarkan bidang administrasi negara (kelembagaan, ketatalaksanaan, pelayanan publik).</div>
+      <div class="chart-box tall"><canvas id="c-adm"></canvas></div>
+      <div class="map-stats" id="adm-stats" style="justify-content:center"></div>
+    </div>
+  </div>
+
+  <!-- CHART ROW 3 (bottom, 3 kolom): Asta Cita, Program Prioritas, RB Tematik -->
+  <div class="grid cols-3">
+    <div class="card">
+      <h3>Asta Cita</h3>
+      <div class="desc">Distribusi karya berdasarkan 8 Asta Cita. Grafik mengikuti filter aktif.</div>
+      <div class="chart-box tall"><canvas id="c-asta"></canvas></div>
+    </div>
+    <div class="card">
+      <h3>Program Prioritas</h3>
+      <div class="desc">Distribusi karya berdasarkan 8 Program Prioritas + &ldquo;Tidak Ada&rdquo; (tanpa prioritas). Grafik mengikuti filter aktif.</div>
+      <div class="chart-box tall"><canvas id="c-prioritas"></canvas></div>
+    </div>
+    <div class="card">
+      <h3>RB Tematik</h3>
+      <div class="desc">10 tema RB Tematik + Non-Tematik (RB Reguler). Grafik mengikuti filter aktif.</div>
+      <div class="chart-box tall"><canvas id="c-rb"></canvas></div>
+    </div>
+  </div>
+
+  <!-- TABLE -->
+  <div class="card" style="margin-top:20px">
+    <div>
+      <h3>Daftar Peserta &amp; Karya</h3>
+      <div class="desc">Klik judul pada kolom "Judul Karya" untuk membuka dokumen asli. Baris berlatar <span style="background:#fffbeb;padding:0 6px;border-radius:4px;border:1px solid #fde68a"><b>kuning</b> ★</span> = karya terbaik. Untuk memfilter hanya peserta terbaik, klik tombol <b>★ Peserta Terbaik</b> di baris filter atas. Gunakan dropdown <b>Jenis Diklat</b> untuk memfilter karya per program pelatihan (PKN Tingkat II, PKA, PKP).</div>
+    </div>
+    <div class="table-wrap">
+      <table id="tbl">
+        <thead>
+          <tr>
+            <th style="width:42px" data-sort="no" class="sortable">No</th>
+            <th style="width:160px" data-sort="nama" class="sortable">Nama Peserta</th>
+            <th data-sort="judul" class="sortable">Judul Karya</th>
+            <th style="width:150px" data-sort="daerah" class="sortable">Provinsi / Daerah</th>
+            <th style="width:90px" data-sort="kategori" class="sortable">Instansi</th>
+            <th style="width:70px" data-sort="tahun" class="sortable">Tahun</th>
+            <th style="width:160px" data-sort="prioritas" class="sortable">Program Prioritas</th>
+            <th style="width:170px" data-sort="rb" class="sortable">RB Tematik</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+    <div class="table-foot">
+      <div id="tbl-info" class="muted">—</div>
+      <div class="pagination" id="pagination"></div>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <a href="https://perpustakaan-bandung.lan.go.id/index.php" target="_blank" rel="noopener" style="color:var(--primary);text-decoration:none;font-weight:600">Created by Perpustakaan Pusjar SKTAN</a>
+</footer>
+
+<div class="abstract-overlay" id="abstract-overlay" hidden>
+  <section class="abstract-modal" role="dialog" aria-modal="true" aria-labelledby="abstract-title">
+    <div class="abstract-head"><span class="abstract-eyebrow">📖 DETAIL KARYA INOVASI</span><button type="button" class="abstract-close" id="abstract-close" aria-label="Tutup detail inovasi">✕</button></div>
+    <div class="abstract-scroll"><h2 id="abstract-title"></h2><div class="abstract-meta" id="abstract-meta"></div><h3>Abstrak</h3><div id="abstract-body" class="abstract-body"></div></div>
+    <div class="abstract-actions"><a id="abstract-link" class="abstract-document" target="_blank" rel="noopener noreferrer">↗ Buka Dokumen Asli</a><button type="button" id="abstract-done" class="abstract-done">Tutup</button></div>
+  </section>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+let DATA = null;
+let filtered = [];      // hasil akhir: baseFiltered + filter toggle "Peserta Terbaik" (dipakai KPI/charts/map/tabel)
+let baseFiltered = []; // hasil search + dropdown saja (TANPA toggle terbaik) — untuk badge tombol & info pill
+let page = 1;
+let namaFocus = '';        // nama peserta yang dipilih (untuk label info saja)
+let idFocus = 0;           // id record yang dipilih dari "Peserta Terbaik" — filter tabel ke karya TEPAT itu
+let onlyTerbaikOn = false; // toggle "★ Peserta Terbaik" — filter tabel hanya ke karya terbaik
+let onlyAlumniOn = false;  // toggle "🏆 Alumni Berprestasi" — filter tabel hanya ke alumni berprestasi
+// State sort tabel: {key: namaField, dir: 'asc'|'desc'}. null = urutan default (No).
+let sortState = null;
+const PAGE_SIZE = 25;
+const charts = {};
+
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 1800);
+}
+
+async function loadData(){
+  try{
+    const res = await fetch('data.json', {cache:'no-store'});
+    if(!res.ok) throw new Error('no fetch');
+    DATA = await res.json();
+  }catch(e){
+    if(window.__EMBEDDED_DATA__){ DATA = window.__EMBEDDED_DATA__; }
+    else {
+      document.body.insertAdjacentHTML('afterbegin',
+        '<div class="empty">Gagal memuat data.json. Buka lewat server atau gunakan versi embedded.</div>');
+      return;
+    }
+  }
+  initFilters();
+  initLegend();
+  applyFilter();
+}
+
+function initFilters(){
+  const stats = DATA.stats;
+  const provSel = document.getElementById('f-prov');
+  // Tampilkan SEMUA provinsi (34) di dropdown, urut abjad, dengan jumlah karya
+  const allProv = (stats.all_provinsi_count || []).slice().sort((a,b)=>a.label.localeCompare(b.label));
+  allProv.forEach(p=>{
+    if(p.label && p.label !== '-'){
+      const o = document.createElement('option');
+      o.value = p.label; o.textContent = `${p.label} (${p.value})`;
+      provSel.appendChild(o);
+    }
+  });
+  const thSel = document.getElementById('f-tahun');
+  stats.top_tahun.filter(t=>t.label).sort((a,b)=>a.label.localeCompare(b.label)).forEach(t=>{
+    const o = document.createElement('option');
+    o.value = t.label; o.textContent = t.label;
+    thSel.appendChild(o);
+  });
+  // (Bidang Inovasi dropdown disembunyikan dari toolbar)
+  // Program Prioritas dropdown
+  const priSel = document.getElementById('f-prioritas');
+  stats.prioritas.forEach(p=>{
+    const o = document.createElement('option');
+    o.value = p.label;
+    o.textContent = `${p.label} — ${p.nama} (${p.value})`;
+    priSel.appendChild(o);
+  });
+  // Administrasi Negara dropdown
+  const admSel = document.getElementById('f-adm');
+  stats.administrasi_negara.forEach(a=>{
+    const o = document.createElement('option');
+    o.value = a.label;
+    o.textContent = `${a.label} (${a.value})`;
+    admSel.appendChild(o);
+  });
+  // Jenis Diklat dropdown (PKN Tingkat II, PKA, PKP) — dari stats, fallback dihitung dari records
+  const dikSel = document.getElementById('f-diklat');
+  let dikList = (stats.jenis_diklat || []).filter(d=>d.label);
+  if(!dikList.length){
+    const dikCnt = {};
+    DATA.records.forEach(r=>{
+      const v = (r.jenis_diklat || '').trim();
+      if(v) dikCnt[v] = (dikCnt[v] || 0) + 1;
+    });
+    dikList = Object.entries(dikCnt).map(([label,value])=>({label, value}));
+  }
+  dikList.slice().sort((a,b)=>b.value-a.value).forEach(d=>{
+    const o = document.createElement('option');
+    o.value = d.label;
+    o.textContent = `${d.label} (${d.value.toLocaleString('id-ID')})`;
+    dikSel.appendChild(o);
+  });
+
+  // Asta Cita dropdown (8 kategori)
+  const astaSel = document.getElementById('f-asta');
+  (stats.asta_cita || []).forEach(a=>{
+    const o = document.createElement('option');
+    o.value = a.code;
+    const short = (a.label.split(' \u2014 ')[1] || a.label).trim();
+    o.textContent = a.code + ' \u2014 ' + short + ' (' + a.value + ')';
+    astaSel.appendChild(o);
+  });
+  // RB Tematik dropdown (10 tema + Non-Tematik)
+  const rbSel = document.getElementById('f-rb');
+  (stats.rb_tematik || []).slice().sort((a,b)=>{
+      const an = Number((String(a.code||'').match(/\d+/)||[])[0]);
+      const bn = Number((String(b.code||'').match(/\d+/)||[])[0]);
+      return (Number.isNaN(an)?999:an)-(Number.isNaN(bn)?999:bn);
+    }).forEach(r=>{
+    const o = document.createElement('option');
+    o.value = r.code;
+    const short = r.label.replace(/^RB Tematik \d+ \u2014 /, '').replace(/^Non-Tematik.*/, 'Non-Tematik (RB Reguler)').trim();
+    o.textContent = r.code + ' \u2014 ' + short + ' (' + r.value + ')';
+    rbSel.appendChild(o);
+  });
+
+  document.getElementById('hdr-total').textContent = stats.total.toLocaleString('id-ID');
+  document.getElementById('hdr-periode').textContent = `${stats.tahun_min}–${stats.tahun_max}`;
+  document.getElementById('hdr-prov').textContent = stats.total_provinsi;
+}
+
+function initLegend(){
+  // Legenda statis (deskripsi + dasar hukum) — tidak perlu populasi dinamis
+}
+
+function applyFilter(){
+  const q = document.getElementById('f-search').value.trim().toLowerCase();
+  const prov = document.getElementById('f-prov').value;
+  const tahun = document.getElementById('f-tahun').value;
+  const kat = document.getElementById('f-kategori').value;
+  const pri = document.getElementById('f-prioritas').value;
+  const adm = document.getElementById('f-adm').value;
+  const dik = document.getElementById('f-diklat').value;
+  const asta = document.getElementById('f-asta').value;
+  const rb = document.getElementById('f-rb').value;
+
+  // baseFiltered: hasil search + dropdown saja (TANPA toggle terbaik)
+  baseFiltered = DATA.records.filter(r=>{
+    if(q && !(r.nama.toLowerCase().includes(q) || r.judul.toLowerCase().includes(q) || (r.jenis_diklat||'').toLowerCase().includes(q))) return false;
+    if(prov && r.provinsi !== prov) return false;
+    if(tahun && r.tahun !== tahun) return false;
+    if(kat && r.kategori !== kat) return false;
+    if(pri && r.prioritas_singkat !== pri) return false;
+    if(adm && r.administrasi_negara !== adm) return false;
+    if(dik && (r.jenis_diklat || '').trim() !== dik) return false;
+    if(asta && r.asta_cita !== asta) return false;
+    if(rb && r.rb_tematik !== rb) return false;
+    return true;
+  });
+  // filtered: baseFiltered + filter toggle "Peserta Terbaik" dan/atau "Alumni Berprestasi" (dipakai KPI/charts/map/tabel)
+  let f = baseFiltered;
+  if(onlyTerbaikOn) f = f.filter(r => r.terbaik);
+  if(onlyAlumniOn)  f = f.filter(r => r.prestasi);
+  filtered = f;
+  page = 1;
+  // Update status aktif tombol toggle (angka tidak ditampilkan di tombol — sudah ada di kartu KPI)
+  const btnTerbaik = document.getElementById('btn-terbaik');
+  if(btnTerbaik) btnTerbaik.classList.toggle('active', onlyTerbaikOn);
+  const btnAlumni = document.getElementById('btn-alumni');
+  if(btnAlumni) btnAlumni.classList.toggle('active', onlyAlumniOn);
+  renderKPI();
+  renderCharts();
+  renderMap();
+  renderTable();
+}
+
+// ━━━ PETA SEBARAN PROVINSI (ECharts choropleth) ━━━
+let mapChart = null;
+let mapGeoLoaded = false;
+let mapGeoData = null; // geojson yang sedang terdaftar (untuk hitung provinsi dinamis)
+
+// Daftar kemungkinan lokasi file geojson (fallback agar jalan di berbagai struktur folder)
+const GEO_PATHS = [
+  'assets/indonesia-province.geojson',
+  'indonesia-province.geojson',
+  './assets/indonesia-province.geojson',
+  './indonesia-province.geojson',
+];
+
+async function ensureMapGeo(){
+  if(mapGeoLoaded) return true;
+  let lastErr = null;
+  for(const path of GEO_PATHS){
+    try{
+      const res = await fetch(path, {cache:'default'});
+      if(!res.ok){ lastErr = new Error(path+' HTTP '+res.status); continue; }
+      const geo = await res.json();
+      if(!geo || !geo.features || !geo.features.length){
+        lastErr = new Error(path+' format geojson invalid'); continue;
+      }
+      echarts.registerMap('ID_PROV', geo);
+      mapGeoData = geo;
+      mapGeoLoaded = true;
+      console.info('GeoJSON peta termuat dari:', path);
+      return true;
+    }catch(e){
+      lastErr = e;
+      continue;
+    }
+  }
+  console.warn('Gagal memuat GeoJSON peta dari semua path. Error terakhir:', lastErr);
+  return false;
+}
+
+async function renderMap(){
+  const ok = await ensureMapGeo();
+  if(!ok){
+    document.getElementById('map-box').innerHTML =
+      '<div class="empty">Gagal memuat peta. Pastikan file <b>indonesia-province.geojson</b> tersedia ' +
+      '(boleh di folder <b>assets/</b> atau di folder utama dashboard).</div>';
+    document.getElementById('map-stats').innerHTML = '';
+    return;
+  }
+
+  // Hitung jumlah karya per provinsi (uppercase) dari data terfilter
+  const cnt = {};
+  filtered.forEach(r=>{
+    if(r.prov_upper){
+      cnt[r.prov_upper] = (cnt[r.prov_upper]||0)+1;
+    }
+  });
+  const data = Object.entries(cnt).map(([name,value])=>({name, value}));
+
+  // Stats ringkas
+  const total = filtered.length;
+  const topProv = data.sort((a,b)=>b.value-a.value)[0];
+  // Provinsi yang benar-benar tampil di peta = punya data DAN geometrinya ada di geojson
+  const mapRegions = new Set((mapGeoData && mapGeoData.features || []).map(f=>{
+    const p = (f.properties||{});
+    return String(p.name || p.Propinsi || p.PROVINSI || '').toUpperCase();
+  }));
+  const provTampil = Object.keys(cnt).filter(n=>mapRegions.has(n));
+  const provTanpaPeta = Object.keys(cnt).filter(n=>!mapRegions.has(n));
+  const stats = document.getElementById('map-stats');
+  stats.innerHTML = `
+    <span class="ms-pill">Total karya: <b>${total.toLocaleString('id-ID')}</b></span>
+    <span class="ms-pill">Provinsi terjangkau: <b>${provTampil.length} / ${mapRegions.size}</b></span>
+    <span class="ms-pill">Provinsi terbanyak: <b>${topProv ? topProv.name : '—'} (${topProv ? topProv.value : 0})</b></span>
+    ${provTanpaPeta.length ? `<span class="ms-pill">${provTanpaPeta.length} provinsi berdata tidak ada di peta: ${provTanpaPeta.join(', ')}</span>` : ''}
+  `;
+
+  const maxVal = Math.max(1, ...data.map(d=>d.value));
+
+  if(mapChart){ mapChart.dispose(); }
+  mapChart = echarts.init(document.getElementById('map-box'));
+
+  const option = {
+    tooltip:{
+      trigger:'item',
+      formatter: p => {
+        const v = p.value || 0;
+        const namaTitle = toTitleCase(p.name);
+        return `<div style="font-weight:700;font-size:13px;color:#fff;margin-bottom:4px;border-bottom:1px solid #334155;padding-bottom:4px">${namaTitle}</div>
+                <div style="color:#cbd5e1;font-size:12px;margin-top:2px">Karya inovasi: <b style="color:#fbbf24;font-size:14px">${v}</b></div>`;
+      },
+      backgroundColor:'#0f172a', borderColor:'#0f172a', textStyle:{color:'#fff', fontSize:12},
+      padding:12, extraCssText:'box-shadow:0 4px 12px rgba(0,0,0,.4);border-radius:8px;'
+    },
+    visualMap:{
+      type:'continuous', min:0, max:maxVal,
+      left:18, bottom:18,
+      text:['Banyak','Sedikit'],
+      textStyle:{color:'#0f172a', fontSize:11, fontWeight:600},
+      inRange:{color:['#dbeafe','#93c5fd','#3b82f6','#1d4ed8','#1e3a8a']},
+      calculable:true,
+      itemWidth:14, itemHeight:90
+    },
+    series:[{
+      name:'Karya Inovasi',
+      type:'map',
+      map:'ID_PROV',
+      roam:true,
+      scaleLimit:{min:1, max:6},
+      label:{show:false},
+      emphasis:{
+        label:{show:true, color:'#fff', fontWeight:600, fontSize:11},
+        itemStyle:{areaColor:'#f59e0b', borderColor:'#fff', borderWidth:1.5}
+      },
+      select:{
+        label:{show:true, color:'#fff', fontWeight:700},
+        itemStyle:{areaColor:'#0ea5e9', borderColor:'#fff', borderWidth:2},
+        disabled:false
+      },
+      itemStyle:{borderColor:'#cbd5e1', borderWidth:.5, areaColor:'#e2e8f0'},
+      data: data
+    }]
+  };
+  mapChart.setOption(option);
+
+  // Klik provinsi → filter tabel & dropdown provinsi
+  mapChart.off('click');
+  mapChart.on('click', params => {
+    if(!params.name) return;
+    const namaTitle = toTitleCase(params.name);
+    // cek apakah nama ada di dropdown provinsi (Title Case)
+    const sel = document.getElementById('f-prov');
+    let matched = null;
+    Array.from(sel.options).forEach(o=>{
+      if(o.value === namaTitle) matched = namaTitle;
+    });
+    if(matched){
+      sel.value = matched;
+      applyFilter();
+      toast(`Difilter: ${namaTitle}`);
+    } else {
+      toast(`${namaTitle}: tidak ada di data`);
+    }
+  });
+}
+
+function toTitleCase(s){
+  if(!s) return '';
+  return s.toLowerCase().split(' ').map(w=>{
+    if(w === 'dki') return 'DKI';
+    if(w === 'i') return 'I';
+    return w.charAt(0).toUpperCase() + w.slice(1);
+  }).join(' ');
+}
+
+function renderKPI(){
+  const n = filtered.length;
+  const provSet = new Set(filtered.map(r=>r.provinsi).filter(p=>p && p !== '-'));
+  const thSet = new Set(filtered.map(r=>r.tahun).filter(t=>t));
+  const pemda = filtered.filter(r=>r.kategori === 'Pemda').length;
+  const kl = filtered.filter(r=>r.kategori === 'K/L').length;
+  const priorSet = new Set(filtered.map(r=>r.prioritas_singkat).filter(p=>p && p !== 'Tidak Ada'));
+  const terbaikKarya = filtered.filter(r=>r.terbaik).length;
+  // Dedup peserta unik pakai (nama + asal_daerah). Pakai `nama` saja salah, karena
+  // ada nama yg sama tapi 2 orang berbeda (mis. Suherman di Sumut 2017 vs Jabar 2025).
+  // Konsisten dgn stats.terbaik.total_peserta_terbaik di data.json.
+  const terbaikPeserta = new Set(filtered.filter(r=>r.terbaik).map(r=>`${r.nama}__${r.asal_daerah||''}`)).size;
+  const totalTerbaik = DATA.stats.terbaik ? DATA.stats.terbaik.total_peserta_terbaik : 0;
+  const totalKaryaTerbaik = DATA.stats.terbaik ? DATA.stats.terbaik.total_karya_terbaik : 0;
+
+          // Hitung satu asal daerah paling spesifik untuk setiap record.
+    // Kabupaten/kota diprioritaskan; provinsi hanya dipakai bila asal daerah
+    // tidak menyebut kabupaten/kota. Jangan menghitung keduanya sekaligus.
+    const daerahSets = {kab:new Set(), kota:new Set(), prov:new Set()};
+    filtered.forEach(r=>{
+      const asal = String(r.asal_daerah || '').trim().replace(/\s+/g,' ').toLowerCase();
+      const prov = String(r.provinsi || '').trim().replace(/\s+/g,' ').toLowerCase();
+      if(/^kab(?:upaten)?\b/.test(asal)){
+        daerahSets.kab.add(asal.replace(/^kab\b/, 'kabupaten'));
+      } else if(/^kota\b/.test(asal)){
+        daerahSets.kota.add(asal);
+      } else {
+        // 'Provinsi Jawa Barat' dan 'Jawa Barat' adalah daerah yang sama.
+        const namaProv = (asal && asal !== '-' ? asal.replace(/^provinsi\s+/, '') : prov).replace(/^provinsi\s+/, '');
+        if(namaProv && namaProv !== '-') daerahSets.prov.add(namaProv);
+      }
+    });
+    const jumlahProvinsi = daerahSets.prov.size;
+    const totalDaerah = daerahSets.kab.size + daerahSets.kota.size + jumlahProvinsi;
+// Jumlah instansi per kategori tetap dipakai di kartu Pemda / K/L.
+    const instSetPemda = new Set(filtered.filter(r=>r.kategori==='Pemda').map(r=>(r.asal_instansi||'').trim().toLowerCase()).filter(s=>s && s!=='-'));
+    const instSetKL = new Set(filtered.filter(r=>r.kategori==='K/L').map(r=>(r.asal_instansi||'').trim().toLowerCase()).filter(s=>s && s!=='-'));
+// Alumni berprestasi — total global (kartu showcase tidak ikut filter dashboard)
+  const totalAlumni = DATA.stats.alumni_prestasi ? DATA.stats.alumni_prestasi.total : 0;
+  // di antara filter aktif, berapa alumni berprestasi yg masuk
+  const alumniInFilter = filtered.filter(r=>r.prestasi).length;
+
+  // Urutan kartu: Total Inovasi, Instansi, Provinsi, Pemda/K-L — kartu ★ Terbaik & 🏆 Alumni paling akhir
+  // Perhitungan mengikuti seluruh filter aktif, sama seperti KPI lainnya.
+  const diklatKpi = {'PKN Tingkat II':0, PKA:0, PKP:0};
+  filtered.forEach(r=>{
+    const v = String(r.jenis_diklat || '').trim();
+    if(Object.prototype.hasOwnProperty.call(diklatKpi,v)) diklatKpi[v]++;
+  });
+  const kpis = [
+    {cls:'', label:'Total Inovasi', value:n.toLocaleString('id-ID'), sub:`dari ${DATA.stats.total.toLocaleString('id-ID')} total dokumen`},
+    {cls:'k2', label:'Asal Daerah', value:totalDaerah.toLocaleString('id-ID'), sub:`${daerahSets.kab.size} kab. / ${daerahSets.kota.size} kota / ${jumlahProvinsi} prov.`},
+    {cls:'k3', label:'Jenis Diklat', value:`${diklatKpi['PKN Tingkat II'].toLocaleString('id-ID')} / ${diklatKpi['PKA'].toLocaleString('id-ID')} / ${diklatKpi['PKP'].toLocaleString('id-ID')}`, sub:'PKN2 / PKA / PKP'},
+    {cls:'k5', label:'★ Peserta Terbaik', value:terbaikPeserta.toLocaleString('id-ID'), sub:`dari ${totalTerbaik.toLocaleString('id-ID')} total • ${terbaikKarya.toLocaleString('id-ID')} karya terbaik`},
+    {cls:'k6', label:'🏆 Alumni Berprestasi', value:alumniInFilter.toLocaleString('id-ID'), sub:`dari ${totalAlumni.toLocaleString('id-ID')} total • penghargaan pasca-diklat`},
+  ];
+  document.getElementById('kpis').innerHTML = kpis.map(k=>`
+    <div class="kpi ${k.cls}">
+      <div class="kpi-top"><div class="label">${k.label}</div><span class="kpi-icon" aria-hidden="true">${k.cls==='k2'?'◎':k.cls==='k3'?'▤':k.cls==='k5'?'★':k.cls==='k6'?'🏆':'✦'}</span></div>
+      <div class="value">${k.value}</div>
+      <div class="sub">${k.sub}</div>
+    </div>`).join('');
+}
+
+const PALETTE = ['#1d4ed8','#0ea5e9','#f59e0b','#10b981','#ef4444','#8b5cf6','#ec4899','#14b8a6','#f97316','#6366f1','#84cc16','#06b6d4'];
+
+function destroyChart(id){
+  if(charts[id]){ charts[id].destroy(); delete charts[id]; }
+}
+
+function renderCharts(){
+  Chart.defaults.font.family = "'Segoe UI', Roboto, sans-serif";
+  Chart.defaults.color = '#475569';
+
+  const tahunCount = {};
+  const provCount = {};
+  const bidangCount = {};
+  const priorCount = {};
+  const admCount = {};
+  filtered.forEach(r=>{
+    if(r.tahun) tahunCount[r.tahun] = (tahunCount[r.tahun]||0)+1;
+    if(r.provinsi && r.provinsi !== '-'){
+      provCount[r.provinsi] = (provCount[r.provinsi]||0)+1;
+    }
+    if(r.bidang_inovasi && r.bidang_inovasi !== '-') bidangCount[r.bidang_inovasi] = (bidangCount[r.bidang_inovasi]||0)+1;
+    if(r.prioritas_singkat) priorCount[r.prioritas_singkat] = (priorCount[r.prioritas_singkat]||0)+1;
+    if(r.administrasi_negara) admCount[r.administrasi_negara] = (admCount[r.administrasi_negara]||0)+1;
+  });
+
+  // 1. Tren per tahun (line)
+  const thSorted = Object.keys(tahunCount).sort();
+  destroyChart('c-tren');
+  charts['c-tren'] = new Chart(document.getElementById('c-tren'), {
+    type:'line',
+    data:{
+      labels: thSorted,
+      datasets:[{
+        label:'Jumlah Karya',
+        data: thSorted.map(t=>tahunCount[t]),
+        borderColor:'#1d4ed8', backgroundColor:'rgba(29,78,216,.15)',
+        fill:true, tension:.35, pointRadius:4, pointBackgroundColor:'#1d4ed8', borderWidth:2
+      }]
+    },
+    options: chartOpts({legend:false, yInt:true})
+  });
+
+  // 2. Top 12 provinsi (bar horizontal)
+  const provTop = Object.entries(provCount).sort((a,b)=>b[1]-a[1]).slice(0,12).reverse();
+  destroyChart('c-prov');
+  charts['c-prov'] = new Chart(document.getElementById('c-prov'), {
+    type:'bar',
+    data:{
+      labels: provTop.map(p=>p[0]),
+      datasets:[{
+        label:'Jumlah Karya',
+        data: provTop.map(p=>p[1]),
+        backgroundColor:'#0ea5e9', borderRadius:6
+      }]
+    },
+    options: chartOpts({legend:false, indexAxis:'y'})
+  });
+
+  // 3. (Top 12 Bidang Inovasi dihapus — posisi digantikan chart Bidang Administrasi Negara di row 2)
+
+  // 4. Program Prioritas (bar horizontal — nama lengkap + "Tidak Ada")
+  const priorDesc = DATA.stats.prioritas_desc;
+  const priorLabels = priorDesc.map(p=>p.no + ' ' + p.nama.slice(0,18));
+  const priorData = priorDesc.map(p=>priorCount[p.singkat]||0);
+  const priorColors = priorDesc.map((_,i)=>PALETTE[i%PALETTE.length]);
+  // Tambah kategori "Tidak Ada" (karya tanpa prioritas)
+  priorLabels.push('Tidak Ada');
+  priorData.push(priorCount['Tidak Ada']||0);
+  priorColors.push('#94a3b8');
+  destroyChart('c-prioritas');
+  charts['c-prioritas'] = new Chart(document.getElementById('c-prioritas'), {
+    type:'bar',
+    data:{
+      labels: priorLabels,
+      datasets:[{
+        label:'Jumlah Karya',
+        data: priorData,
+        backgroundColor: priorColors,
+        borderRadius:6
+      }]
+    },
+    options: chartOpts({legend:false, indexAxis:'y'})
+  });
+
+  // 5. Bidang Administrasi Negara (doughnut)
+  const admTop = Object.entries(admCount).sort((a,b)=>b[1]-a[1]);
+  const admTotal = admTop.reduce((a,b)=>a+b[1],0);
+  destroyChart('c-adm');
+  charts['c-adm'] = new Chart(document.getElementById('c-adm'), {
+    type:'doughnut',
+    data:{
+      labels: admTop.map(p=>p[0]),
+      datasets:[{
+        data: admTop.map(p=>p[1]),
+        backgroundColor:['#1d4ed8','#0ea5e9','#f59e0b','#10b981'].slice(0, admTop.length),
+        borderWidth:2, borderColor:'#fff'
+      }]
+    },
+    options: chartOpts({legend:true, doughnut:true})
+  });
+  // Stat pills di bawah chart (legenda teks) — sama gaya dgn chart Jenis Diklat.
+  const admStats = document.getElementById('adm-stats');
+  if(admStats){
+    admStats.innerHTML = admTotal
+      ? admTop.map(([l,v])=>`<span class="ms-pill">${escapeHtml(l)}: <b>${v.toLocaleString('id-ID')}</b> (${(v/admTotal*100).toFixed(1)}%)</span>`).join('')
+      : '<span class="ms-pill">Tidak ada data bidang administrasi negara</span>';
+  }
+
+  // 6. Jenis Diklat (doughnut) — PKN Tingkat II, PKA, PKP
+  const dikCount = {};
+  filtered.forEach(r=>{
+    const v = (r.jenis_diklat || '').trim();
+    if(v) dikCount[v] = (dikCount[v] || 0) + 1;
+  });
+  const dikTop = Object.entries(dikCount).sort((a,b)=>b[1]-a[1]);
+  const dikTotal = dikTop.reduce((a,b)=>a+b[1],0);
+  destroyChart('c-diklat');
+  charts['c-diklat'] = new Chart(document.getElementById('c-diklat'), {
+    type:'doughnut',
+    data:{
+      labels: dikTop.map(p=>p[0]),
+      datasets:[{
+        data: dikTop.map(p=>p[1]),
+        backgroundColor:['#1d4ed8','#f59e0b','#10b981','#0ea5e9','#ef4444','#8b5cf6'].slice(0, Math.max(1, dikTop.length)),
+        borderWidth:2, borderColor:'#fff'
+      }]
+    },
+    options: chartOpts({legend:true, doughnut:true})
+  });
+  const dikStats = document.getElementById('dik-stats');
+  if(dikStats){
+    dikStats.innerHTML = dikTotal
+      ? dikTop.map(([l,v])=>`<span class="ms-pill">${escapeHtml(l)}: <b>${v.toLocaleString('id-ID')}</b> (${(v/dikTotal*100).toFixed(1)}%)</span>`).join('')
+      : '<span class="ms-pill">Tidak ada data jenis diklat</span>';
+  }
+
+  // 7. Asta Cita (bar horizontal — label nama lengkap agar terbaca jelas)
+  const astaDesc = DATA.stats.asta_cita || [];
+  const astaCount = {};
+  filtered.forEach(r=>{ if(r.asta_cita) astaCount[r.asta_cita] = (astaCount[r.asta_cita]||0)+1; });
+  const astaLabels = astaDesc.map(a=>{
+    const short = (a.label.split(' \u2014 ')[1] || a.label).trim().slice(0,16);
+    return a.code + ' ' + short;
+  });
+  const astaData = astaDesc.map(a=>astaCount[a.code]||0);
+  destroyChart('c-asta');
+  charts['c-asta'] = new Chart(document.getElementById('c-asta'), {
+    type:'bar',
+    data:{
+      labels: astaLabels,
+      datasets:[{
+        label:'Jumlah Karya',
+        data: astaData,
+        backgroundColor: astaDesc.map((_,i)=>PALETTE[i%PALETTE.length]),
+        borderRadius:6
+      }]
+    },
+    options: chartOpts({legend:false, indexAxis:'y'})
+  });
+
+  // 8. RB Tematik (bar horizontal — label tema panjang)
+  const rbDesc = DATA.stats.rb_tematik || [];
+  const rbCount = {};
+  filtered.forEach(r=>{ if(r.rb_tematik) rbCount[r.rb_tematik] = (rbCount[r.rb_tematik]||0)+1; });
+  const rbLabels = rbDesc.map(a=>{
+    const short = a.label.replace(/^RB Tematik \d+ \u2014 /, '').replace(/^Non-Tematik.*/, 'Non-Tematik').trim();
+    return a.code + ' ' + short.slice(0,18);
+  });
+  const rbData = rbDesc.map(a=>rbCount[a.code]||0);
+  destroyChart('c-rb');
+  charts['c-rb'] = new Chart(document.getElementById('c-rb'), {
+    type:'bar',
+    data:{
+      labels: rbLabels,
+      datasets:[{
+        label:'Jumlah Karya',
+        data: rbData,
+        backgroundColor: rbDesc.map((_,i)=>PALETTE[i%PALETTE.length]),
+        borderRadius:6
+      }]
+    },
+    options: chartOpts({legend:false, indexAxis:'y'})
+  });
+}
+
+function chartOpts(o={}){
+  const opts = {
+    responsive:true, maintainAspectRatio:false,
+    plugins:{
+      legend:{display:o.legend||false, position:'bottom', labels:{usePointStyle:true, padding:14, font:{size:11.5}}},
+      tooltip:{backgroundColor:'#0f172a', padding:10, cornerRadius:8, titleFont:{size:12}, bodyFont:{size:12}}
+    },
+    scales:{
+      x:{grid:{color:'#f1f5f9', drawBorder:false}, ticks:{font:{size:11}, maxRotation:o.xRot?45:0, minRotation:o.xRot?45:0, autoSkip:false}},
+      y:{grid:{color:'#f1f5f9', drawBorder:false}, ticks:{font:{size:11}, precision:0}}
+    }
+  };
+  if(o.indexAxis){
+    opts.indexAxis = o.indexAxis;  // teruskan ke Chart.js agar bar benar-benar horizontal
+  }
+  if(o.indexAxis === 'y'){
+    opts.scales = {
+      x:{grid:{color:'#f1f5f9', drawBorder:false}, ticks:{font:{size:10}, precision:0}, stacked:o.stacked||false},
+      y:{grid:{display:false, drawBorder:false}, ticks:{font:{size:10}, autoSkip:false}, stacked:o.stacked||false}
+    };
+  }
+  if(o.doughnut){ opts.scales = {}; opts.cutout = '62%'; }
+  if(o.yInt){ opts.scales.y.ticks.precision = 0; }
+  return opts;
+}
+
+// Ambil nilai pembanding untuk sort berdasarkan key header (data-sort).
+// Null/empty di-push ke bawah agar tidak mengganggu urutan data berisi.
+function sortValue(r, key){
+  switch(key){
+    case 'no':       return r.no_urut || 0;
+    case 'nama':     return (r.nama||'').toLowerCase();
+    case 'judul':    return (r.judul||'').toLowerCase();
+    case 'daerah':   return [r.asal_daerah, r.provinsi].filter(Boolean).join(', ').toLowerCase();
+    case 'kategori': return (r.kategori||'').toLowerCase();
+    case 'tahun':    return parseInt(r.tahun,10) || 0;
+    case 'prioritas':return (r.prioritas_singkat && r.prioritas_singkat !== 'Tidak Ada')
+                          ? r.prioritas_singkat.toLowerCase() : '\uffff';
+    case 'rb':       return (r.rb_tematik_label && r.rb_tematik_label !== '-')
+                          ? r.rb_tematik_label.toLowerCase() : '\uffff';
+    default:         return 0;
+  }
+}
+// Apply sort aktif ke array. Urutan default (sortState=null) = urutan asli dari DATA.
+function applySort(rows){
+  if(!sortState || !sortState.key) return rows;
+  const k = sortState.key;
+  const dir = sortState.dir === 'desc' ? -1 : 1;
+  return rows.slice().sort((a,b)=>{
+    let va = sortValue(a,k), vb = sortValue(b,k);
+    if(typeof va === 'number' && typeof vb === 'number') return (va-vb)*dir;
+    if(va < vb) return -1*dir;
+    if(va > vb) return  1*dir;
+    return 0;
+  });
+}
+// Update indikator panah (▲/▼) pada th.sortable sesuai sortState aktif.
+function refreshSortHeaders(){
+  document.querySelectorAll('th.sortable').forEach(th=>{
+    th.classList.remove('asc','desc');
+    if(sortState && sortState.key === th.dataset.sort){
+      th.classList.add(sortState.dir === 'desc' ? 'desc' : 'asc');
+    }
+  });
+}
+
+function renderTable(){
+  const tbody = document.getElementById('tbody');
+  const onlyTerbaik = onlyTerbaikOn;
+  let tblRecords = filtered;   // filtered sudah termasuk filter toggle terbaik (lihat applyFilter)
+  if(idFocus)      tblRecords = tblRecords.filter(r => r.id === idFocus);
+  // Apply sort aktif (jika ada) sebelum paging — urutan No. hanya dipakai jika sortState null.
+  tblRecords = applySort(tblRecords);
+  const total = tblRecords.length;
+  const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  if(page > pages) page = pages;
+  const start = (page-1)*PAGE_SIZE;
+  const slice = tblRecords.slice(start, start+PAGE_SIZE);
+
+  if(slice.length === 0){
+    tbody.innerHTML = `<tr><td colspan="8" class="empty">Tidak ada data yang cocok dengan filter.</td></tr>`;
+  } else {
+    tbody.innerHTML = slice.map((r,i)=>{
+      const no = start+i+1;
+      const katCls = r.kategori === 'Pemda' ? 'pemda' : (r.kategori === 'K/L' ? 'kl' : '');
+      const daerah = [r.asal_daerah, r.provinsi].filter(Boolean).join(', ');
+      const hasAbstrak = !!String(r.abstrak || '').trim();
+      const judulHtml = hasAbstrak
+        ? `<button type="button" class="abstract-title" data-abstract-id="${r.id}" aria-label="Baca abstrak: ${escapeHtml(r.judul)}">${escapeHtml(r.judul)}</button><span class="abstract-hint">📖 Baca abstrak</span>`
+        : (r.link ? `<a class="link" href="${escapeHtml(r.link)}" target="_blank" rel="noopener">${escapeHtml(r.judul)}</a>` : escapeHtml(r.judul));
+      const priorHtml = r.prioritas_singkat && r.prioritas_singkat !== 'Tidak Ada'
+        ? `<span class="badge prior" title="${escapeHtml(r.prioritas_nama||'')}">${escapeHtml(r.prioritas_singkat)}</span>`
+        : '<span class="muted">—</span>';
+      const isTerbaik = !!r.terbaik;
+      const isAlumni = !!r.prestasi;
+      const rowClasses = [isTerbaik && 'terbaik-row', isAlumni && 'alumni-row'].filter(Boolean).join(' ');
+      const rowCls = rowClasses ? ` class="${rowClasses}"` : '';
+      // Badge PRESTASI: jika ada sumber_berita → jadi link (buka tab baru), tooltip = teks prestasi.
+      // Click link di-stop propagation supaya tidak trigger klik baris (filter idFocus).
+      let alumniBadge = '';
+      if(isAlumni){
+        const prestasiTip = escapeHtml(r.prestasi).replace(/"/g,'&quot;');
+        if(r.sumber_berita){
+          alumniBadge = ` <a href="${escapeHtml(r.sumber_berita)}" target="_blank" rel="noopener" class="ap-mini" title="${prestasiTip}" onclick="event.stopPropagation()">PRESTASI</a>`;
+        } else {
+          alumniBadge = ` <span class="ap-mini" title="${prestasiTip}">PRESTASI</span>`;
+        }
+      }
+      const namaBadge = (isTerbaik ? ' <span class="tp-mini">TERBAIK</span>' : '')
+                      + alumniBadge;
+      // Kolom RB Tematik: tampilkan nama tema (label tanpa prefix "RB Tematik N — ").
+      // Konsisten dengan dropdown filter RB Tematik & chart RB Tematik.
+      const rbShort = (r.rb_tematik_label||'').replace(/^RB Tematik \d+\s*—\s*/, '').trim();
+      const rbHtml  = rbShort ? `<span class="badge bidang">${escapeHtml(rbShort)}</span>` : '<span class="muted">—</span>';
+      return `<tr${rowCls}>
+        <td class="muted">${no}</td>
+        <td class="nama">${escapeHtml(r.nama)}${namaBadge}</td>
+        <td class="judul">${judulHtml}${r.jenis_diklat ? ` <span class="diklat-tag">${escapeHtml(r.jenis_diklat)}</span>` : ''}</td>
+        <td class="muted">${escapeHtml(daerah)}</td>
+        <td>${r.kategori ? `<span class="badge ${katCls}">${r.kategori}</span>` : '<span class="muted">—</span>'}</td>
+        <td class="muted">${r.tahun || '—'}</td>
+        <td>${priorHtml}</td>
+        <td>${rbHtml}</td>
+      </tr>`;
+    }).join('');
+  }
+
+  document.getElementById('tbl-info').innerHTML =
+    idFocus
+      ? `<span class="badge prior" style="margin-right:8px;background:linear-gradient(135deg,#f59e0b,#fbbf24)">★ Karya terpilih: ${escapeHtml(namaFocus)} (${idFocus})</span>
+         <a href="#" id="clear-idfocus" class="link">Tampilkan semua karya</a> •
+         ${slice.length} dari ${total} karya • Halaman ${page} / ${pages}`
+      : (onlyTerbaik
+          ? `<span class="badge prior" style="margin-right:8px;background:linear-gradient(135deg,#f59e0b,#fbbf24)">★ Hanya Peserta Terbaik</span>
+             ${slice.length} dari ${total} karya • Halaman ${page} / ${pages}`
+          : `Menampilkan ${slice.length} dari ${total} karya • Halaman ${page} / ${pages}`);
+  if(idFocus){
+    const cl = document.getElementById('clear-idfocus');
+    if(cl) cl.onclick = (e)=>{ e.preventDefault(); idFocus=0; namaFocus=''; renderTable(); };
+  }
+
+  const pag = document.getElementById('pagination');
+  let btns = '';
+  btns += `<button ${page===1?'disabled':''} data-p="${page-1}">‹ Prev</button>`;
+  let from = Math.max(1, page-3), to = Math.min(pages, from+6);
+  if(to-from < 6) from = Math.max(1, to-6);
+  for(let p=from; p<=to; p++){
+    btns += `<button class="${p===page?'active':''}" data-p="${p}">${p}</button>`;
+  }
+  btns += `<button ${page===pages?'disabled':''} data-p="${page+1}">Next ›</button>`;
+  pag.innerHTML = btns;
+  pag.querySelectorAll('button').forEach(b=>{
+    b.onclick = ()=>{
+      const p = parseInt(b.dataset.p);
+      if(p>=1 && p<=pages){ page = p; renderTable(); }
+    };
+  });
+  // Update panah indikator sort (▲/▼) di header — dilakukan setelah tbody dirender.
+  refreshSortHeaders();
+}
+
+// Klik header kolom = sort tabel. Klik kolom yg sama = toggle arah asc/desc.
+document.querySelectorAll('th.sortable').forEach(th=>{
+  th.addEventListener('click', ()=>{
+    const key = th.dataset.sort;
+    if(!key) return;
+    if(sortState && sortState.key === key){
+      sortState.dir = sortState.dir === 'asc' ? 'desc' : 'asc';
+    } else {
+      sortState = {key, dir:'asc'};
+    }
+    page = 1;
+    renderTable();
+  });
+});
+
+
+// Pop-up abstrak: hanya judul yang memiliki abstrak yang membuka modal.
+let abstractReturnFocus = null;
+const abstractOverlay = document.getElementById('abstract-overlay');
+function closeAbstract(){
+  abstractOverlay.hidden = true;
+  document.body.classList.remove('abstract-open');
+  if(abstractReturnFocus && abstractReturnFocus.isConnected) abstractReturnFocus.focus();
+}
+function openAbstract(record, trigger){
+  if(!record || !String(record.abstrak || '').trim()) return;
+  abstractReturnFocus = trigger;
+  document.getElementById('abstract-title').textContent = record.judul || 'Karya Inovasi';
+  const meta = document.getElementById('abstract-meta');
+  meta.replaceChildren();
+  [['Peserta',record.nama],['Diklat',record.jenis_diklat],['Tahun',record.tahun]].forEach(([label,value])=>{
+    if(!value) return;
+    const chip = document.createElement('span');
+    const bold = document.createElement('b'); bold.textContent = label + ': ';
+    chip.append(bold,document.createTextNode(String(value)));
+    meta.appendChild(chip);
+  });
+  document.getElementById('abstract-body').textContent = String(record.abstrak).trim();
+  const link = document.getElementById('abstract-link');
+  const url = String(record.link || '').trim();
+  if(/^https?:\/\//i.test(url)){link.href=url;link.hidden=false;}
+  else {link.removeAttribute('href');link.hidden=true;}
+  abstractOverlay.hidden=false;
+  document.body.classList.add('abstract-open');
+  document.getElementById('abstract-close').focus();
+}
+document.getElementById('tbody').addEventListener('click', e=>{
+  const btn=e.target.closest('[data-abstract-id]');
+  if(!btn) return;
+  const record=DATA.records.find(r=>String(r.id)===btn.dataset.abstractId);
+  openAbstract(record,btn);
+});
+document.getElementById('abstract-close').addEventListener('click',closeAbstract);
+document.getElementById('abstract-done').addEventListener('click',closeAbstract);
+abstractOverlay.addEventListener('click',e=>{if(e.target===abstractOverlay)closeAbstract();});
+abstractOverlay.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){e.preventDefault();closeAbstract();return;}
+  if(e.key==='Tab'){
+    const focusable=Array.from(abstractOverlay.querySelectorAll('button,a[href]')).filter(el=>!el.hidden);
+    if(!focusable.length)return;
+    const first=focusable[0],last=focusable[focusable.length-1];
+    if(e.shiftKey && document.activeElement===first){e.preventDefault();last.focus();}
+    else if(!e.shiftKey && document.activeElement===last){e.preventDefault();first.focus();}
+  }
+});
+
+function escapeHtml(s){
+  if(s == null) return '';
+  return String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+['f-search','f-prov','f-tahun','f-kategori','f-prioritas','f-adm','f-diklat','f-asta','f-rb'].forEach(id=>{
+  const el = document.getElementById(id);
+  const ev = id === 'f-search' ? 'input' : 'change';
+  el.addEventListener(ev, ()=>{
+    namaFocus = ''; idFocus = 0;  // ganti filter utama → hapus fokus karya terpilih
+    if(id==='f-search'){ clearTimeout(window._st); window._st = setTimeout(applyFilter, 250); }
+    else applyFilter();
+  });
+});
+// Tombol "★ Peserta Terbaik" — toggle filter tabel hanya ke karya terbaik (tanpa auto-scroll ke tabel; KPI sudah menampilkan perbedaannya, biar user scroll sendiri)
+document.getElementById('btn-terbaik').addEventListener('click', ()=>{
+  onlyTerbaikOn = !onlyTerbaikOn;
+  namaFocus = ''; idFocus = 0;
+  page = 1;
+  applyFilter();
+  if(onlyTerbaikOn){
+    toast(`Menampilkan hanya peserta terbaik (${filtered.length.toLocaleString('id-ID')} karya)`);
+  } else {
+    toast('Menampilkan semua karya');
+  }
+});
+document.getElementById('btn-reset').addEventListener('click', ()=>{
+  ['f-search','f-prov','f-tahun','f-kategori','f-prioritas','f-adm','f-diklat','f-asta','f-rb'].forEach(id=>document.getElementById(id).value='');
+  onlyTerbaikOn = false;
+  onlyAlumniOn = false;
+  namaFocus = ''; idFocus = 0;
+  sortState = null;   // reset sort juga, kembali ke urutan default
+  applyFilter();
+  toast('Filter direset');
+});
+
+// Tombol "🏆 Alumni Berprestasi" — toggle filter tabel hanya ke alumni berprestasi (tanpa auto-scroll ke tabel; KPI sudah menampilkan perbedaannya, biar user scroll sendiri)
+document.getElementById('btn-alumni').addEventListener('click', ()=>{
+  onlyAlumniOn = !onlyAlumniOn;
+  namaFocus = ''; idFocus = 0;
+  page = 1;
+  applyFilter();
+  if(onlyAlumniOn){
+    toast(`Menampilkan hanya alumni berprestasi (${filtered.length.toLocaleString('id-ID')} alumni)`);
+  } else {
+    toast('Menampilkan semua karya');
+  }
+});
+
+// ---------- Export PDF & Excel: hasil pencarian/filter aktif (apa pun yang sedang ditampilkan) ----------
+function normPdfLines(s){
+  if(!s) return '';
+  return String(s).replace(/\u00a0/g,' ')
+    .split('\n')
+    .map(t=>t.replace(/^[·•]\s*/,'').trim())
+    .filter(Boolean)
+    .join('\n');
+}
+
+// Teks Program Prioritas untuk sel PDF/Excel: nama lengkap dipilih, fallback singkat, lalu '\u2014'.
+function prioritasCellText(r){
+  const nama   = String((r && r.prioritas_nama)   || '').trim();
+  const singkat= String((r && r.prioritas_singkat)|| '').trim();
+  if(nama && nama !== 'Tidak Ada')    return nama;
+  if(singkat && singkat !== 'Tidak Ada') return singkat;
+  return '\u2014';
+}
+
+// Ringkas filter aktif menjadi satu baris deskripsi untuk kop PDF.
+function activeFilterDesc(){
+  const q      = document.getElementById('f-search').value.trim();
+  const prov   = document.getElementById('f-prov').value;
+  const tahun  = document.getElementById('f-tahun').value;
+  const kat    = document.getElementById('f-kategori').value;
+  const priSel = document.getElementById('f-prioritas');
+  const priTxt = priSel && priSel.value ? (priSel.selectedOptions[0].text.split(' \u2014 ')[0] || priSel.value) : '';
+  const adm    = document.getElementById('f-adm').value;
+  const dik    = document.getElementById('f-diklat').value;
+  const astaV  = document.getElementById('f-asta').value;
+  const rbV    = document.getElementById('f-rb').value;
+  const parts = [];
+  if(q)    parts.push('Pencarian: "'+q+'"');
+  if(prov) parts.push('Provinsi: '+prov);
+  if(tahun)parts.push('Tahun: '+tahun);
+  if(kat)  parts.push('Instansi: '+kat);
+  if(priTxt)parts.push('Prioritas: '+priTxt);
+  if(adm)  parts.push('Bidang Adm: '+adm);
+  if(dik)  parts.push('Diklat: '+dik);
+  if(astaV) parts.push('Asta Cita: '+astaV);
+  if(rbV)   parts.push('RB Tematik: '+rbV);
+  if(onlyTerbaikOn) parts.push('\u2605 Peserta Terbaik');
+  if(onlyAlumniOn)  parts.push('\U0001F3C6 Alumni Berprestasi');
+  if(idFocus) parts.push('Karya terpilih: '+namaFocus);
+  return parts.length ? parts.join('  \u2022  ') : 'Semua data (tanpa filter)';
+}
+
+// Judul kontekstual sesuai kondisi filter/toggle/pencarian aktif.
+function activeFilterTitle(){
+  const q = document.getElementById('f-search').value.trim();
+  if(idFocus)        return 'Karya Inovasi Terpilih';
+  if(onlyAlumniOn)   return 'Alumni Berprestasi';
+  if(onlyTerbaikOn)  return 'Peserta Terbaik';
+  if(q)              return 'Hasil Pencarian: "'+q+'"';
+  return 'Daftar Karya Inovasi';
+}
+
+// Slug aman untuk nama file dari teks bebas.
+function sanitizeFileSlug(s){
+  return String(s||'')
+    .replace(/[\\/:*?"<>|\n\r\t]+/g,'-')
+    .replace(/\s+/g,'-')
+    .replace(/-+/g,'-')
+    .replace(/^-|-$/g,'')
+    .slice(0,60);
+}
+
+// Sumber baris + urutan yang dipakai bersama oleh PDF & Excel.
+function exportRows(){
+  let rows = filtered.slice();
+  if(idFocus) rows = rows.filter(r => r.id === idFocus);
+  rows = rows.slice().sort((a,b)=>
+    (parseInt(b.tahun,10)||0) - (parseInt(a.tahun,10)||0) ||
+    String(a.nama||'').localeCompare(String(b.nama||'')));
+  return rows;
+}
+
+// Slug konteks untuk nama file (dipakai PDF & Excel).
+function exportCtxSlug(){
+  if(idFocus)          return 'Karya-Terpilih-' + sanitizeFileSlug(String(namaFocus||''));
+  if(onlyAlumniOn)     return 'Alumni-Berprestasi';
+  if(onlyTerbaikOn)    return 'Peserta-Terbaik';
+  const q = document.getElementById('f-search').value.trim();
+  return q ? 'Pencarian-' + sanitizeFileSlug(q) : 'Daftar-Inovasi';
+}
+
+async function exportCurrentPDF(){
+  if(typeof DATA==='undefined' || !DATA || !DATA.records || !DATA.records.length){ toast('Data belum termuat'); return; }
+  if(!window.jspdf || !window.jspdf.jsPDF){
+    toast('Pustaka PDF belum termuat \u2014 dibutuhkan koneksi internet saat membuka halaman');
+    return;
+  }
+  const rows = exportRows();
+  if(!rows.length){ toast('Tidak ada data hasil pencarian untuk diekspor'); return; }
+
+  toast('Menyusun PDF hasil pencarian\u2026');
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({unit:'pt', format:'a4', orientation:'landscape'});
+  const PW = doc.internal.pageSize.getWidth();
+  const PH = doc.internal.pageSize.getHeight();
+  const MX = 34;
+
+  // --- Kop: logo LAN (jika termuat) + judul ---
+  let titleX = MX;
+  try{
+    const logo = await new Promise(res=>{
+      const im = new Image();
+      im.onload = ()=>{
+        try{
+          const H = 58, W = Math.min(140, Math.round(im.width*H/im.height));
+          const c = document.createElement('canvas');
+          c.width=W; c.height=H;
+          c.getContext('2d').drawImage(im,0,0,W,H);
+          res({d:c.toDataURL('image/png'), w:W, h:H});
+        }catch(e){ res(null); }
+      };
+      im.onerror = ()=>res(null);
+      im.src = 'logo-lan.png';
+    });
+    if(logo){ doc.addImage(logo.d,'PNG',MX,26,logo.w,logo.h); titleX = MX + logo.w + 14; }
+  }catch(e){ /* tanpa logo, lanjut */ }
+
+  const judulKonteks = activeFilterTitle();
+  doc.setFont('helvetica','bold'); doc.setFontSize(15); doc.setTextColor(30,41,59);
+  doc.text('JEJAK INOVASI', titleX, 44);
+  doc.setFont('helvetica','normal'); doc.setFontSize(10); doc.setTextColor(71,85,105);
+  doc.text(judulKonteks, titleX, 60);
+  doc.setFontSize(8.5); doc.setTextColor(100,116,139);
+  doc.text('Dashboard Inovasi Alumni Pelatihan Kepemimpinan Pusjar SKTAN LAN RI', titleX, 74);
+  doc.setDrawColor(30,64,175); doc.setLineWidth(1.2);
+  doc.line(MX, 90, PW-MX, 90);
+
+  const tgl = new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});
+  doc.setFontSize(9); doc.setTextColor(51,65,85);
+  doc.text((rows.length===1 ? 'Total: 1 karya inovasi' : 'Total: '+rows.length+' karya inovasi')
+           + ' (sesuai filter aktif)  \u2022  Diunduh: '+tgl, MX, 107);
+
+  // Baris deskripsi filter (bisa terbungkus beberapa baris)
+  const descLines = doc.splitTextToSize('Filter: ' + activeFilterDesc(), PW-2*MX);
+  doc.setFontSize(8); doc.setTextColor(100,116,139);
+  doc.text(descLines, MX, 120);
+  const startY = 120 + descLines.length*9.6 + 8;
+
+  // Kolom ke-8 adaptif terhadap konteks:
+  //   - pencarian Alumni Berprestasi (onlyAlumniOn) -> kolom "Prestasi" (teks penghargaan + tautan sumber)
+  //   - selain itu                               -> kolom "Program Prioritas" (nama program prioritas)
+  const isAlumniExport = !!onlyAlumniOn;
+
+  const body = rows.map((r,i)=>{
+    const lk    = String(r.link||'').trim();
+    const judul = String(r.judul||'').replace(/\s*\n\s*/g,' ').trim();
+    const dikThn = [r.jenis_diklat, r.tahun ? 'Thn '+r.tahun : ''].filter(Boolean).join('\n');
+    const daerah = [r.asal_daerah, r.provinsi].filter(Boolean).join(', ');
+    const lastCell = isAlumniExport ? (normPdfLines(r.prestasi) || '') : prioritasCellText(r);
+    // Badge: tandai dgn marker BARIS_TERBAIK/BARIS_PRESTASI di sel Nama. Marker dilepas
+    // saat parse, sekaligus dipakai untuk warna latar baris (kuning = terbaik, hijau = prestasi).
+    const isTerbaik = !!r.terbaik;
+    const isAlumniRow = !!r.prestasi;
+    const markers = (isTerbaik ? ' [TERBAIK]' : '') + (isAlumniRow ? ' [PRESTASI]' : '');
+    return [
+      String(i+1),
+      (r.nama || '') + (markers ? '\n' + markers.trim().replace(/\] \[/g, '] | [') : ''),
+      dikThn,
+      r.asal_instansi || '',
+      daerah,
+      // marker JUDUL_LINK: dilepas saat parse, dipakai untuk tautan klik-able
+      judul + (/^https?:\/\//i.test(lk) ? '\nJUDUL_LINK:'+lk : ''),
+      (r.bidang_inovasi && r.bidang_inovasi !== '-') ? r.bidang_inovasi : '',
+      lastCell
+    ];
+  });
+
+  const head = ['No','Nama','Diklat / Tahun','Instansi','Daerah / Provinsi','Judul Inovasi','Bidang Inovasi',
+                isAlumniExport ? 'Prestasi' : 'Program Prioritas'];
+
+  // cellWidth No = 32 agar 4 digit (sampai 9999) tidak terbungkus ke baris baru.
+  // Dua layout (alumni / non-alumni) sama-sama 8 kolom, total ~752pt muat di A4 landscape (774pt).
+  const colStyles = isAlumniExport ? {
+    0:{cellWidth:32, halign:'center'},
+    1:{cellWidth:95, fontStyle:'bold'},   // +9 (lebih lebar agar 2 badge TERBAIK+PRESTASI muat)
+    2:{cellWidth:60},
+    3:{cellWidth:80},
+    4:{cellWidth:68},
+    5:{cellWidth:163},                    // -9 (kompen)
+    6:{cellWidth:104},
+    7:{cellWidth:150}
+  } : {
+    0:{cellWidth:32, halign:'center'},
+    1:{cellWidth:86, fontStyle:'bold'},
+    2:{cellWidth:60},
+    3:{cellWidth:80},
+    4:{cellWidth:68},
+    5:{cellWidth:150},
+    6:{cellWidth:104},
+    7:{cellWidth:172}
+  };
+  const judulCol    = 5;
+  const prestasiCol = 7; // hanya bermakna saat isAlumniExport
+
+  doc.autoTable({
+    startY: startY,
+    head: [head],
+    body: body,
+    margin:{left:MX, right:MX, top:44, bottom:38},
+    styles:{font:'helvetica', fontSize:8, cellPadding:4, lineColor:[226,232,240], lineWidth:.5, textColor:[30,41,59], valign:'top'},
+    headStyles:{fillColor:[30,64,175], textColor:255, fontStyle:'bold', fontSize:8.5, halign:'center'},
+    alternateRowStyles:{fillColor:[248,250,252]},
+    rowPageBreak:'avoid',
+    showHead:'everyPage',
+    columnStyles: colStyles,
+    didParseCell:(d)=>{
+      // === Badge TERBAIK / PRESTASI: parse marker di kolom Nama (index 1), set warna latar row ===
+      if(d.section==='body'){
+        const rec = rows[d.row.index];
+        const isT = !!(rec && rec.terbaik);
+        const isP = !!(rec && rec.prestasi);
+        // Warna latar row (override alternateRowStyles). Kuning lembut = terbaik; hijau = prestasi.
+        // Terbaik diutamakan (jika keduanya) supaya tetap kontras dgn prestasi.
+        if(isT)        d.cell.styles.fillColor = [255,251,235]; // #fffbeb
+        else if(isP)   d.cell.styles.fillColor = [236,253,245]; // #ecfdf5
+          // Nama dan status sudah menjadi isi sel biasa pada body, sehingga
+          // AutoTable mengukur tinggi dan memecah baris secara alami.
+
+      }
+      // kolom Judul Inovasi: buang baris marker URL, warnai biru bila ada link
+      if(d.section==='body' && d.column.index===judulCol){
+        const raw = String((d.cell && d.cell.raw) || '');
+        const m = raw.match(/JUDUL_LINK:(https?:\/\/\S+)/);
+        d.cell.__url = m ? m[1] : '';
+        const mi = d.cell.text.findIndex(l=>l.includes('JUDUL_LINK:'));
+        if(mi>=0){ d.cell.text = d.cell.text.slice(0,mi); }
+        if(d.cell.__url){ d.cell.styles.textColor = [29,78,216]; }
+      }
+      // kolom Prestasi (hanya saat ekspor alumni): teks penghargaan digabung tautan sumber berita \u2014
+      // tiap baris prestasi dibungkus manual agar tahu baris mana tertaut ke URL mana
+      if(isAlumniExport && d.section==='body' && d.column.index===prestasiCol){
+        const rec  = rows[d.row.index];
+        const urls = String((rec && rec.sumber_berita) || '').split('\n')
+          .map(u=>u.trim()).filter(u=>/^https?:\/\//i.test(u));
+        const awd  = normPdfLines(rec && rec.prestasi).split('\n').filter(Boolean);
+        const lines = awd.length>1 ? awd.map((t,ix)=>(ix+1)+'. '+t) : awd;
+        doc.setFont('helvetica','normal'); doc.setFontSize(d.cell.styles.fontSize || 8);
+        const cw  = (colStyles[prestasiCol].cellWidth || 150) - 8;
+        const out = [];
+        lines.forEach((t,ix)=>{
+          const url = urls.length===1 ? urls[0] : (ix < urls.length ? urls[ix] : '');
+          doc.splitTextToSize(t, cw).forEach(w=>out.push({t:w, u:url}));
+        });
+        d.cell.text        = out.map(o=>o.t);
+        d.cell.__lineUrls  = out.map(o=>o.u);
+        if(urls.length){ d.cell.styles.textColor = [29,78,216]; }
+      }
+    },
+    didDrawCell:(d)=>{
+        // Label status adalah teks tabel, bukan gambar overlay.
+      // kolom Judul Inovasi: tautan menutupi seluruh area teks judul
+      if(d.section==='body' && d.column.index===judulCol && d.cell.__url){
+        const lh = d.cell.styles.fontSize * 1.15;
+        for(let li=0; li<d.cell.text.length; li++){
+          doc.link(d.cell.x+2, d.cell.y+1+li*lh, d.cell.width-4, lh, {url:d.cell.__url});
+        }
+        return;
+      }
+      // kolom Prestasi (hanya saat ekspor alumni): tautan per baris teks ke sumber beritanya
+      if(isAlumniExport && d.section==='body' && d.column.index===prestasiCol && d.cell.__lineUrls){
+        const lh = d.cell.styles.fontSize * 1.15;
+        d.cell.__lineUrls.forEach((u,li)=>{
+          if(u){ doc.link(d.cell.x+2, d.cell.y+1+li*lh, d.cell.width-4, lh, {url:u}); }
+        });
+      }
+    }
+  });
+
+  // --- Footer tiap halaman ---
+  const pages = doc.getNumberOfPages();
+  for(let p=1; p<=pages; p++){
+    doc.setPage(p);
+    doc.setFont('helvetica','normal'); doc.setFontSize(7.5); doc.setTextColor(148,163,184);
+    doc.text('Jejak Inovasi \u2014 Dashboard Inovasi Alumni Pelatihan Kepemimpinan Pusjar SKTAN LAN RI', MX, PH-27);
+      const footerUrl = 'https://perpustakaan-bandung.lan.go.id/';
+      doc.setTextColor(29,78,216);
+      doc.textWithLink(footerUrl, MX, PH-15, {url:footerUrl});
+      doc.setTextColor(148,163,184);
+    doc.text('Halaman '+p+' dari '+pages, PW-MX, PH-15, {align:'right'});
+  }
+
+  window.__lastPdf = doc;
+  const fname = 'Jejak-Inovasi_'+exportCtxSlug()+'_'+new Date().toISOString().slice(0,10)+'.pdf';
+  doc.save(fname);
+  toast('PDF berhasil dibuat: '+rows.length+' karya ('+pages+' halaman)');
+}
+
+function exportCurrentExcel(){
+  if(typeof DATA==='undefined' || !DATA || !DATA.records || !DATA.records.length){ toast('Data belum termuat'); return; }
+  if(typeof XLSX==='undefined'){
+    toast('Pustaka Excel belum termuat \u2014 dibutuhkan koneksi internet saat membuka halaman');
+    return;
+  }
+  const rows = exportRows();
+  if(!rows.length){ toast('Tidak ada data hasil pencarian untuk diekspor'); return; }
+
+  toast('Menyusun Excel hasil pencarian\u2026');
+  // Kolom terakhir adaptif: Alumni Berprestasi -> Prestasi (+ sumber berita); lainnya -> Program Prioritas.
+  const isAlumniExport = !!onlyAlumniOn;
+  const lastHeader = isAlumniExport ? 'Prestasi' : 'Program Prioritas';
+  const head = ['No','Nama','Jenis Diklat','Tahun','Asal Instansi','Asal Daerah','Provinsi',
+                'Judul Inovasi','Bidang Inovasi','Asta Cita','RB Tematik', lastHeader, 'Link Dokumen'];
+  const judulCol = head.indexOf('Judul Inovasi');
+  const linkCol  = head.indexOf('Link Dokumen');
+
+  const aoa = [head];
+  rows.forEach((r,i)=>{
+    const lk    = String(r.link||'').trim();
+    const judul = String(r.judul||'').replace(/\s*\n\s*/g,' ').trim();
+    let lastCell;
+    if(isAlumniExport){
+      const awd  = normPdfLines(r.prestasi);
+      const urls = String(r.sumber_berita||'').split('\n').map(u=>u.trim()).filter(u=>/^https?:\/\//i.test(u));
+      lastCell = awd + (urls.length ? '\nSumber: '+urls.join(', ') : '');
+    } else {
+      lastCell = prioritasCellText(r);
+    }
+    aoa.push([
+      i+1, r.nama||'', r.jenis_diklat||'', r.tahun||'', r.asal_instansi||'',
+      r.asal_daerah||'', r.provinsi||'', judul,
+      (r.bidang_inovasi && r.bidang_inovasi !== '-') ? r.bidang_inovasi : '',
+      r.asta_cita_label||'', r.rb_tematik_label||'',
+      lastCell, lk
+    ]);
+  });
+
+  const ws = XLSX.utils.aoa_to_sheet(aoa);
+  // Tautan klik-able: Judul Inovasi & Link Dokumen menghubung ke dokumen asli.
+  rows.forEach((r,i)=>{
+    const lk = String(r.link||'').trim();
+    if(!/^https?:\/\//i.test(lk)) return;
+    const jr = XLSX.utils.encode_cell({r:i+1, c:judulCol});
+    if(ws[jr]) ws[jr].l = { Target: lk };
+    const lr = XLSX.utils.encode_cell({r:i+1, c:linkCol});
+    if(ws[lr]) ws[lr].l = { Target: lk };
+  });
+  // Lebar kolom + autofilter agar mudah disortir/filter di Excel.
+  ws['!cols'] = [
+    {wch:5},{wch:24},{wch:14},{wch:8},{wch:28},{wch:22},{wch:18},
+    {wch:48},{wch:22},{wch:38},{wch:42},{wch:40},{wch:40}
+  ];
+  ws['!autofilter'] = { ref: XLSX.utils.encode_range({s:{r:0,c:0}, e:{r:aoa.length-1, c:head.length-1}}) };
+
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Hasil Pencarian');
+
+  const fname = 'Jejak-Inovasi_'+exportCtxSlug()+'_'+new Date().toISOString().slice(0,10)+'.xlsx';
+  XLSX.writeFile(wb, fname);
+  toast('Excel berhasil dibuat: '+rows.length+' karya');
+}
+
+// Tombol "\u2b07 PDF" \u2014 unduh hasil pencarian/filter aktif sebagai PDF
+document.getElementById('btn-alumni-pdf').addEventListener('click', exportCurrentPDF);
+// Tombol "\u2b07 Excel" \u2014 unduh hasil pencarian/filter aktif sebagai file Excel (.xlsx)
+document.getElementById('btn-export-excel').addEventListener('click', exportCurrentExcel);
+
+// Last update = tanggal hari ini (dinamis, menyesuaikan tanggal saat dashboard dibuka)
+(function(){
+  var lu = document.getElementById('hdr-lastupdate');
+  if(lu) lu.textContent = new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});
+})();
+loadData();
+</script>
+</body>
+</html>
