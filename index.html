@@ -360,6 +360,43 @@ header{background:radial-gradient(circle at 82% 5%,rgba(56,189,248,.32),transpar
 .toolbar select:hover,.toolbar input[type=search]:hover{border-color:#93c5fd}
 @media(max-width:640px){header{padding:18px 15px}.logo-lan{height:49px}.header-meta{width:100%}.header-meta .pill{font-size:10px;padding:6px 9px}}
 
+  /* ---------- CAROUSEL SAMPUL KARYA (ring 3D, berputar otomatis loop) ---------- */
+  .cover-carousel{max-width:1480px;margin:0 auto;padding:22px 32px 0}
+  @media(max-width:640px){.cover-carousel{padding:14px 14px 0}}
+  .cc-stage{
+    position:relative;height:clamp(320px,32vw,440px);overflow:hidden;border-radius:20px;
+    border:1px solid rgba(255,255,255,.16);
+    background:radial-gradient(ellipse at 50% -30%,rgba(56,189,248,.28),transparent 55%),
+               linear-gradient(115deg,#0b1d43 0%,#173d87 52%,#1767b0 100%);
+    box-shadow:0 12px 38px rgba(16,44,92,.18);
+    perspective:3000px;perspective-origin:50% 40%;
+  }
+  .cc-floor{
+    position:absolute;left:50%;bottom:16px;width:min(560px,74%);height:54px;border-radius:50%;
+    transform:translateX(-50%);filter:blur(7px);pointer-events:none;
+    background:radial-gradient(ellipse at center,rgba(2,12,34,.55),transparent 68%);
+  }
+  .cc-rotor{
+    position:absolute;left:50%;top:52%;
+    width:var(--cc-w,180px);height:var(--cc-h,256px);
+    margin-left:calc(var(--cc-w,180px)/-2);margin-top:calc(var(--cc-h,256px)/-2);
+    transform-style:preserve-3d;
+    animation:cc-spin var(--cc-dur,110s) linear infinite;
+    will-change:transform;
+  }
+  @keyframes cc-spin{from{transform:rotateY(0)}to{transform:rotateY(-360deg)}}
+  .cc-item{
+    position:absolute;inset:0;border-radius:10px;overflow:hidden;background:#0f172a;
+    backface-visibility:hidden;-webkit-backface-visibility:hidden;
+    box-shadow:0 16px 38px rgba(2,12,34,.55);
+    outline:2px solid rgba(255,255,255,.10);outline-offset:-2px;
+  }
+  .cc-item img{width:100%;height:100%;object-fit:cover;display:block;user-select:none;-webkit-user-drag:none;pointer-events:none}
+  .cc-stage:hover .cc-rotor{animation-play-state:paused}
+  .cc-caption{margin:10px 4px 0;text-align:center;color:#65758e;font-size:12px}
+  .cc-caption b{color:#3159a5}
+  @media(prefers-reduced-motion:reduce){.cc-rotor{animation:none}}
+
 </style>
 </head>
 <body>
@@ -380,6 +417,15 @@ header{background:radial-gradient(circle at 82% 5%,rgba(56,189,248,.32),transpar
     </div>
   </div>
 </header>
+
+<!-- CAROUSEL SAMPUL KARYA — ring 3D berputar otomatis (loop), tanpa perlu diklik -->
+<section class="cover-carousel" id="cover-carousel" aria-label="Galeri sampul karya inovasi alumni">
+  <div class="cc-stage" id="cc-stage">
+    <div class="cc-floor" aria-hidden="true"></div>
+    <div class="cc-rotor" id="cc-rotor"></div>
+  </div>
+  <p class="cc-caption">Galeri <b>22 sampul karya inovasi</b> — berputar otomatis. Arahkan kursor ke galeri untuk menjeda.</p>
+</section>
 
 <main>
   <!-- TOOLBAR FILTER (5 kolom, 3 baris) -->
@@ -1781,6 +1827,52 @@ document.getElementById('btn-export-excel').addEventListener('click', exportCurr
   var lu = document.getElementById('hdr-lastupdate');
   if(lu) lu.textContent = new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});
 })();
+// ---------- CAROUSEL SAMPUL KARYA: ring 3D berputar otomatis (loop, tanpa klik) ----------
+(function(){
+  var COVERS = ['cover-01.png','cover-02.png','cover-03.png','cover-04.png','cover-05.png',
+                'cover-06.png','cover-07.png','cover-08.png','cover-09.png','cover-10.png',
+                'cover-11.png','cover-12.png','cover-13.png','cover-14.png','cover-15.png',
+                'cover-16.png','cover-17.png','cover-18.png','cover-19.png','cover-20.png',
+                'cover-21.png','cover-22.png'];
+  var stage = document.getElementById('cc-stage');
+  var rotor = document.getElementById('cc-rotor');
+  if(!stage || !rotor || !COVERS.length){
+    var sec = document.getElementById('cover-carousel');
+    if(sec) sec.style.display = 'none';
+    return;
+  }
+  COVERS.forEach(function(f, i){
+    var d = document.createElement('div');
+    d.className = 'cc-item';
+    var im = document.createElement('img');
+    im.src = 'covers/' + f;
+    im.alt = 'Sampul karya inovasi alumni (' + (i + 1) + ' dari ' + COVERS.length + ')';
+    im.loading = 'lazy';
+    im.draggable = false;
+    d.appendChild(im);
+    rotor.appendChild(d);
+  });
+  // Susun 22 kartu melingkari lingkaran; ukuran & radius menyesuaikan lebar layar.
+  // Kecepatan putaran: +- 5 detik per sampul (22 sampul = 110 detik per putaran penuh).
+  function ccLayout(){
+    var n = COVERS.length;
+    var sw = stage.clientWidth || 1200;
+    var w = Math.round(Math.min(200, Math.max(115, sw * 0.14)));
+    var h = Math.round(w * 1.42);
+    var radius = Math.round((w / 2) / Math.tan(Math.PI / n)) + Math.round(w * 0.22);
+    stage.style.perspective = (radius * 4) + 'px';
+    stage.style.setProperty('--cc-w', w + 'px');
+    stage.style.setProperty('--cc-h', h + 'px');
+    stage.style.setProperty('--cc-dur', Math.max(60, n * 5) + 's');
+    for(var i = 0; i < rotor.children.length; i++){
+      rotor.children[i].style.transform = 'rotateY(' + (i * 360 / n) + 'deg) translateZ(' + radius + 'px)';
+    }
+  }
+  ccLayout();
+  var ccT = null;
+  window.addEventListener('resize', function(){ clearTimeout(ccT); ccT = setTimeout(ccLayout, 150); });
+})();
+
 loadData();
 </script>
 </body>
